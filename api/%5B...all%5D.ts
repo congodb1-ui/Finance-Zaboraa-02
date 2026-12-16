@@ -1541,6 +1541,86 @@ async function handleAI(req: any, res: VercelResponse, path: string) {
   return res.status(404).json({ error: 'AI endpoint not found' });
 }
 
+// 10. Portfolio & Wealth Registry Routes
+async function handlePortfolio(req: any, res: VercelResponse) {
+  const supabase = req.supabase;
+  const user = req.user;
+
+  if (req.method === 'GET') {
+    const { data: row, error } = await supabase
+      .from('portfolio_states')
+      .select('state, updated_at')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (!error && row?.state) {
+      return res.status(200).json({ state: row.state });
+    }
+
+    const { data: aiRow } = await supabase
+      .from('ai_settings')
+      .select('feature_toggles')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    return res.status(200).json({
+      state: aiRow?.feature_toggles?.portfolio_state || null,
+    });
+  }
+
+  if (req.method === 'PUT' || req.method === 'POST') {
+    const incoming = req.body?.state || req.body;
+    if (!incoming || !Array.isArray(incoming.receipts)) {
+      return res.status(400).json({ error: 'Valid portfolio state payload is required.' });
+    }
+    const stamped = { ...incoming, updatedAt: new Date().toISOString() };
+    const { error } = await supabase
+      .from('portfolio_states')
+      .upsert(
+        {
+          user_id: user.id,
+          version: stamped.version || 'V3.5',
+          state: stamped,
+          updated_at: stamped.updatedAt,
+        },
+        { onConflict: 'user_id' }
+      );
+
+    if (!error) {
+      return res.status(200).json({ state: stamped });
+    }
+
+    const msg = String(error.message || '').toLowerCase();
+    const code = String(error.code || '');
+    if (code === '42P01' || code === 'PGRST205' || msg.includes('does not exist')) {
+      const { data: existingAi } = await supabase
+        .from('ai_settings')
+        .select('id, feature_toggles')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      const merged = { ...(existingAi?.feature_toggles || {}), portfolio_state: stamped };
+      if (existingAi?.id) {
+        await supabase
+          .from('ai_settings')
+          .update({ feature_toggles: merged, updated_at: stamped.updatedAt })
+          .eq('user_id', user.id);
+      } else {
+        await supabase.from('ai_settings').insert({
+          user_id: user.id,
+          ai_enabled: true,
+          feature_toggles: merged,
+          updated_at: stamped.updatedAt,
+        });
+      }
+      return res.status(200).json({ state: stamped });
+    }
+
+    return res.status(500).json({ error: error.message });
+  }
+
+  return res.status(405).json({ error: 'Method Not Allowed' });
+}
+
 // --- Main Dispatcher ---
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
@@ -1575,6 +1655,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (path.startsWith('/api/gmail')) return await handleGmail(req, res, path);
     if (path.startsWith('/api/analytics')) return await handleAnalytics(req, res, path);
     if (path.startsWith('/api/ai')) return await handleAI(req, res, path);
+    if (path.startsWith('/api/portfolio')) return await handlePortfolio(req, res);
 
     return res.status(404).json({ error: `API route not found: ${path}` });
   } catch (globalErr: any) {

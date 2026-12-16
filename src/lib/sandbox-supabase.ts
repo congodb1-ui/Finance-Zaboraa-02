@@ -681,9 +681,11 @@ function buildSeedData(userId: string): TableMap {
       },
     ],
     analytics_reports: [],
+    auto_categorize_batches: [],
     audit_log: [],
     gmail_sync_log: [],
     auto_categorization_batches: [],
+    portfolio_states: [],
   };
 }
 
@@ -691,6 +693,11 @@ let serverMemoryDb: TableMap | null = null;
 
 function migrateSandboxDb(db: TableMap): { db: TableMap; changed: boolean } {
   let changed = false;
+
+  if (!Array.isArray(db.auto_categorize_batches)) {
+    db.auto_categorize_batches = [];
+    changed = true;
+  }
 
   if (Array.isArray(db.transaction_rules)) {
     db.transaction_rules = db.transaction_rules.map((r) => {
@@ -816,6 +823,11 @@ function migrateSandboxDb(db: TableMap): { db: TableMap; changed: boolean } {
 
   if (!Array.isArray(db.auto_categorization_batches)) {
     db.auto_categorization_batches = [];
+    changed = true;
+  }
+
+  if (!Array.isArray(db.portfolio_states)) {
+    db.portfolio_states = [];
     changed = true;
   }
 

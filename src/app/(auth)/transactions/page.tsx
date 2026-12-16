@@ -254,7 +254,7 @@ export default function TransactionsPage() {
             <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
               <span>Zaboraa Finance</span>
               <span>•</span>
-              <span className="font-medium text-slate-900 dark:text-slate-100">Batch 4</span>
+              <span className="font-medium text-slate-900 dark:text-slate-100">Financial Ledger</span>
             </div>
             <h1 className="font-heading font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
               <Receipt className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />

@@ -23,6 +23,7 @@ import {
   Users,
   BarChart3,
   Wand2,
+  BriefcaseBusiness,
 } from 'lucide-react';
 
 interface AuthNavShellProps {
@@ -46,32 +47,58 @@ export const AuthNavShell: React.FC<AuthNavShellProps> = ({
     placeholder?: boolean;
   }
 
-  const navItems: NavItem[] = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Analytics', path: '/analytics', icon: BarChart3 },
-    { name: 'Accounts', path: '/accounts', icon: Building2 },
-    { name: 'Upload Statements', path: '/upload', icon: Upload },
-    { name: 'Transactions', path: '/transactions', icon: Receipt },
-    { name: 'Invoices', path: '/invoices', icon: FileText },
-    { name: 'Clients', path: '/clients', icon: Users },
-    { name: 'Recurring', path: '/recurring', icon: Repeat },
-    { name: 'Budgets', path: '/budgets', icon: Target },
-    { name: 'Rules', path: '/rules', icon: Sliders },
-    { name: 'Auto-Categorize', path: '/auto-categorize', icon: Wand2 },
-    { name: 'Reports', path: '/reports/itr', icon: FileSpreadsheet },
-    { name: 'Ask AI', path: '/ai', icon: Sparkles },
-    { name: 'Settings', path: '/settings', icon: Settings },
+  interface NavSection {
+    title: string;
+    items: NavItem[];
+  }
+
+  const navSections: NavSection[] = [
+    {
+      title: 'Overview',
+      items: [
+        { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+        { name: 'Wealth & Portfolio', path: '/portfolio', icon: BriefcaseBusiness },
+        { name: 'Analytics', path: '/analytics', icon: BarChart3 },
+      ],
+    },
+    {
+      title: 'Banking & Ledger',
+      items: [
+        { name: 'Accounts', path: '/accounts', icon: Building2 },
+        { name: 'Upload Statements', path: '/upload', icon: Upload },
+        { name: 'Transactions', path: '/transactions', icon: Receipt },
+      ],
+    },
+    {
+      title: 'Invoicing & Planning',
+      items: [
+        { name: 'Invoices', path: '/invoices', icon: FileText },
+        { name: 'Clients', path: '/clients', icon: Users },
+        { name: 'Recurring', path: '/recurring', icon: Repeat },
+        { name: 'Budgets', path: '/budgets', icon: Target },
+      ],
+    },
+    {
+      title: 'Tax & Tools',
+      items: [
+        { name: 'Rules', path: '/rules', icon: Sliders },
+        { name: 'Auto-Categorize', path: '/auto-categorize', icon: Wand2 },
+        { name: 'Reports', path: '/reports/itr', icon: FileSpreadsheet },
+        { name: 'Ask AI', path: '/ai', icon: Sparkles },
+        { name: 'Settings', path: '/settings', icon: Settings },
+      ],
+    },
   ];
 
   const mobileNavItems: NavItem[] = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+    { name: 'Portfolio', path: '/portfolio', icon: BriefcaseBusiness },
     { name: 'Ledger', path: '/transactions', icon: Receipt },
     { name: 'Upload', path: '/upload', icon: Upload },
-    { name: 'Ask AI', path: '/ai', icon: Sparkles },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];
 
-  const handleNavClick = (e: React.MouseEvent, path: string, isPlaceholder?: boolean) => {
+  const handleNavClick = (e: React.MouseEvent, path: string, _isPlaceholder?: boolean) => {
     if (onNavigateOverride) {
       e.preventDefault();
       onNavigateOverride(path);
@@ -92,38 +119,36 @@ export const AuthNavShell: React.FC<AuthNavShellProps> = ({
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = currentPath === item.path || currentPath.startsWith(item.path + '/');
+        <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
+          {navSections.map((section) => (
+            <div key={section.title} className="space-y-1">
+              <div className="px-3.5 pb-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                {section.title}
+              </div>
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentPath === item.path || currentPath.startsWith(item.path + '/');
 
-            return (
-              <a
-                key={item.name}
-                href={item.path}
-                onClick={(e) => handleNavClick(e, item.path, item.placeholder)}
-                className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors ${
-                  isActive
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                  <span>{item.name}</span>
-                </div>
-                {item.placeholder && (
-                  <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded font-normal ${
-                      isActive ? 'bg-indigo-700 text-indigo-100' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                return (
+                  <a
+                    key={item.name}
+                    href={item.path}
+                    onClick={(e) => handleNavClick(e, item.path, item.placeholder)}
+                    className={`flex items-center justify-between px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
-                    Soon
-                  </span>
-                )}
-              </a>
-            );
-          })}
+                    <div className="flex items-center gap-3">
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                      <span>{item.name}</span>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* User Profile & Footer Area */}

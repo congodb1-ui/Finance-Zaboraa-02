@@ -2173,6 +2173,33 @@ export async function runServer() {
     }
   );
 
+  // 16. Portfolio & Wealth Registry (V3.5 Consolidated)
+  app.get('/api/portfolio', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const { getPortfolioState } = await import('./lib/actions/portfolio');
+      const state = await getPortfolioState(req.supabase);
+      return res.json({ state });
+    } catch (err: any) {
+      console.error('Portfolio GET error:', err?.message);
+      return res.status(500).json({ error: err?.message || 'Failed to load portfolio state.' });
+    }
+  });
+
+  app.put('/api/portfolio', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const { savePortfolioState } = await import('./lib/actions/portfolio');
+      const incoming = req.body?.state || req.body;
+      if (!incoming || !Array.isArray(incoming.receipts)) {
+        return res.status(400).json({ error: 'Valid portfolio state payload is required.' });
+      }
+      const saved = await savePortfolioState(incoming, req.supabase);
+      return res.json({ state: saved });
+    } catch (err: any) {
+      console.error('Portfolio PUT error:', err?.message);
+      return res.status(500).json({ error: err?.message || 'Failed to save portfolio state.' });
+    }
+  });
+
   // --- Frontend Serving (Vite dev middleware or Static dist) ---
   if (process.env.NODE_ENV === 'production') {
     app.use(express.static(path.resolve(ROOT_DIR, 'dist')));

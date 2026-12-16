@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth, signInWithGoogle, signOut, getGoogleClientId } from './lib/auth';
 import { LandingSkeleton } from './components/landing/LandingSkeleton';
 import DashboardPlaceholderPage from './app/(auth)/dashboard/page';
+import PortfolioPage from './app/(auth)/portfolio/page';
 import AnalyticsPage from './app/(auth)/analytics/page';
 import AccountsPage from './app/(auth)/accounts/page';
 import AccountDetailPage from './app/(auth)/accounts/[id]/page';
@@ -33,7 +34,7 @@ import { ShieldCheck } from 'lucide-react';
 export default function App() {
   const { isAuthenticated, isLoading } = useAuth();
   const [currentRoute, setCurrentRoute] = useState<
-    '/' | '/dashboard' | '/analytics' | '/accounts' | '/account-detail' | '/upload' | '/transactions' | '/invoices' | '/invoice-view' | '/invoice-edit' | '/clients' | '/recurring' | '/budgets' | '/rules' | '/auto-categorize' | '/reports' | '/ai' | '/settings' | '/settings/ai' | '/playground'
+    '/' | '/dashboard' | '/portfolio' | '/analytics' | '/accounts' | '/account-detail' | '/upload' | '/transactions' | '/invoices' | '/invoice-view' | '/invoice-edit' | '/clients' | '/recurring' | '/budgets' | '/rules' | '/auto-categorize' | '/reports' | '/ai' | '/settings' | '/settings/ai' | '/playground'
   >('/');
   const [selectedAccountId, setSelectedAccountId] = useState<string>('acc_hdfc_01');
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('');
@@ -73,6 +74,7 @@ export default function App() {
         path.match(/^\/invoices\/([^/]+)$/);
 
       if (hash === 'dashboard') setCurrentRoute('/dashboard');
+      else if (hash === 'portfolio' || hash.startsWith('portfolio?')) setCurrentRoute('/portfolio');
       else if (hash === 'analytics') setCurrentRoute('/analytics');
       else if (hash === 'accounts') setCurrentRoute('/accounts');
       else if (hash.startsWith('account-detail') || hash.startsWith('accounts/')) {
@@ -182,6 +184,7 @@ export default function App() {
 
     const isProtected =
       targetRoute === '/dashboard' ||
+      targetRoute === '/portfolio' ||
       targetRoute === '/analytics' ||
       targetRoute === '/accounts' ||
       targetRoute === '/account-detail' ||
@@ -281,6 +284,12 @@ export default function App() {
         {currentRoute === '/dashboard' && (
           <AuthNavShell activePathOverride="/dashboard" onNavigateOverride={(p) => navigateTo(p as any)}>
             <DashboardPlaceholderPage />
+          </AuthNavShell>
+        )}
+
+        {currentRoute === '/portfolio' && (
+          <AuthNavShell activePathOverride="/portfolio" onNavigateOverride={(p) => navigateTo(p as any)}>
+            <PortfolioPage />
           </AuthNavShell>
         )}
 

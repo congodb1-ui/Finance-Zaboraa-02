@@ -630,7 +630,7 @@ export default function StatementUploadPage() {
           <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
             <span>Zaboraa Finance</span>
             <span>•</span>
-            <span className="font-medium text-slate-900 dark:text-slate-100">Batch 3a</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Statement Ingestion</span>
           </div>
           <h1 className="font-heading font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
             Statement Upload & Parser

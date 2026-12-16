@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { NetWorthCard } from '../../../components/dashboard/NetWorthCard';
 import { CashflowSummaryCard } from '../../../components/dashboard/CashflowSummaryCard';
 import { SpendingByCategoryChart } from '../../../components/dashboard/SpendingByCategoryChart';
@@ -10,6 +10,10 @@ import { TaxProvisionCard } from '../../../components/dashboard/TaxProvisionCard
 import { ExportButtons } from '../../../components/reports/ExportButtons';
 import { getDashboardMetrics } from '../../../lib/actions/transactions';
 import { getAccounts } from '../../../lib/actions/accounts';
+import { getPortfolioState } from '../../../lib/actions/portfolio';
+import { computePortfolioSummary } from '../../../lib/portfolio/calculations';
+import { formatPortfolioINR } from '../../../components/portfolio/formatters';
+import type { PortfolioState } from '../../../types/portfolio';
 import type { AccountWithBalance } from '../../../types/accounts';
 import { AnomalyBanner } from '../../../components/ai/AnomalyBanner';
 import { MonthlyReport } from '../../../components/ai/MonthlyReport';
@@ -17,12 +21,14 @@ import { BudgetHealthRow } from '../../../components/dashboard/BudgetHealthRow';
 import { UpcomingRecurringWidget } from '../../../components/dashboard/UpcomingRecurringWidget';
 import { GmailSyncBanner } from '../../../components/dashboard/GmailSyncBanner';
 import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
 import { useUserPreferences } from '../../../lib/contexts/UserPreferencesContext';
 import {
   LayoutDashboard,
   Calendar,
   Briefcase,
-  Filter,
+  BriefcaseBusiness,
+  ArrowRight,
   RefreshCw,
   Sparkles,
 } from 'lucide-react';
@@ -71,6 +77,7 @@ function DashboardContent() {
 
   const [metrics, setMetrics] = useState<any>(null);
   const [accounts, setAccounts] = useState<AccountWithBalance[]>([]);
+  const [portfolioState, setPortfolioState] = useState<PortfolioState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Persist filter changes
@@ -95,18 +102,25 @@ function DashboardContent() {
     setIsLoading(true);
     try {
       const dates = getFYDates(filters.fy);
-      const [m, accs] = await Promise.all([
+      const [m, accs, pf] = await Promise.all([
         getDashboardMetrics(dates, filters.workspace),
         getAccounts(),
+        getPortfolioState().catch(() => null),
       ]);
       setMetrics(m);
       setAccounts(accs);
+      setPortfolioState(pf);
     } catch (err) {
       console.error('Failed to load dashboard metrics:', err);
     } finally {
       setIsLoading(false);
     }
   }, [filters]);
+
+  const portfolioSummary = useMemo(
+    () => (portfolioState ? computePortfolioSummary(portfolioState) : null),
+    [portfolioState]
+  );
 
   useEffect(() => {
     loadData();
@@ -240,6 +254,61 @@ function DashboardContent() {
             onViewITRReport={handleNavigateToITR}
           />
         </div>
+
+        {/* Consolidated Wealth & Income Portfolio Snapshot */}
+        {portfolioSummary && (
+          <Card className="p-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+              <div className="flex items-center gap-2.5">
+                <BriefcaseBusiness className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <div>
+                  <h2 className="font-heading font-semibold text-sm text-slate-900 dark:text-white">
+                    Wealth &amp; Income Portfolio ({portfolioState?.version || 'V3.5'})
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Consolidated receipts, Flats B-401 &amp; C-1104, MPK Gems, Expected pipeline &amp; Donation tracker
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  window.location.hash = 'portfolio';
+                }}
+                rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+              >
+                Open Wealth Portfolio
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+              <div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Bank-Verified Income</p>
+                <p className="mt-1 font-heading font-bold text-lg text-slate-900 dark:text-white font-tabular">
+                  {formatPortfolioINR(portfolioSummary.totalBankIncome)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Assets Held (Paid Capital)</p>
+                <p className="mt-1 font-heading font-bold text-lg text-slate-900 dark:text-white font-tabular">
+                  {formatPortfolioINR(portfolioSummary.totalAssetsPaid)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Expected Pipeline</p>
+                <p className="mt-1 font-heading font-bold text-lg text-amber-700 dark:text-amber-400 font-tabular">
+                  {formatPortfolioINR(portfolioSummary.totalExpectedPending)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Living Residual</p>
+                <p className="mt-1 font-heading font-bold text-lg text-emerald-700 dark:text-emerald-400 font-tabular">
+                  {formatPortfolioINR(portfolioSummary.livingRemaining)}
+                </p>
+              </div>
+            </div>
+          </Card>
+        )}
 
         {/* Dismissable Gmail Auto-Import Sync Banner */}
         <GmailSyncBanner />

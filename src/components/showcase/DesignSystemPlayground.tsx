@@ -48,7 +48,7 @@ export const DesignSystemPlayground: React.FC = () => {
       <div>
         <div className="flex items-center gap-2 mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-            Batch 0 Design System
+            Design System
           </span>
           <span className="text-slate-300 dark:text-slate-700">·</span>
           <span className="text-xs text-slate-500 font-mono">v2.1.0</span>

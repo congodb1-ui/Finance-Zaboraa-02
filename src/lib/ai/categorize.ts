@@ -42,9 +42,14 @@ export async function categorizeTransactionsWithAI(
     };
   }
 
-  // Filter: only transactions where category_id is null / undefined and not marked transfer
+  // Filter: only transactions where category_id is null / undefined, not manually locked, and not marked transfer
   const candidates = transactions.filter(
-    (t) => !t.category_id && !t.is_transfer && t.txn_type !== 'transfer'
+    (t) =>
+      !t.category_id &&
+      !t.is_manual &&
+      !t.manual_category_locked &&
+      !t.is_transfer &&
+      t.txn_type !== 'transfer'
   );
 
   if (candidates.length === 0) {
