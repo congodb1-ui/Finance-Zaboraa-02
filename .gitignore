@@ -9,5 +9,6 @@ coverage/
 scripts/
 !scripts/rls-verify.ts
 !scripts/auth-sweep.ts
+!scripts/build-api-lib.mjs
 public/assets/aistudio/
 .vercel
