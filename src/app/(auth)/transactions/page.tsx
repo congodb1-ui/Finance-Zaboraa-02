@@ -260,9 +260,6 @@ export default function TransactionsPage() {
               <Receipt className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
               Transactions Ledger
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Server-paginated immutable financial ledger with multiset deduplication, rules categorization & transfer links
-            </p>
           </div>
 
           {/* Action buttons */}

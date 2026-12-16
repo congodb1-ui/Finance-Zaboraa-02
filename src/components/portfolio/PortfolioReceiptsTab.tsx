@@ -347,7 +347,7 @@ export const PortfolioReceiptsTab: React.FC<PortfolioReceiptsTabProps> = ({
           <div>
             <CardTitle>Consolidated Bank Income Receipts</CardTitle>
             <CardDescription>
-              Bank amount is always truth · {filtered.length} of {receipts.length} rows shown · Filtered Total:{' '}
+              {filtered.length} / {receipts.length} rows · Total:{' '}
               <span className="font-semibold text-slate-900 dark:text-white font-tabular">
                 {formatPortfolioINR(filteredTotal)}
               </span>{' '}
@@ -715,14 +715,9 @@ export const PortfolioReceiptsTab: React.FC<PortfolioReceiptsTabProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div>
-                <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white">
-                  Import Deposits from Bank Ledger
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Pull new non-transfer credit deposits from imported bank statements & Gmail sync.
-                </p>
-              </div>
+              <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white">
+                Import Deposits from Bank Ledger
+              </h3>
               <button
                 type="button"
                 onClick={() => setIsSyncOpen(false)}

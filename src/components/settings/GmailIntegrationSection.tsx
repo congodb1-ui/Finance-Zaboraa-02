@@ -247,9 +247,6 @@ export const GmailIntegrationSection: React.FC = () => {
             </span>
           )}
         </div>
-        <CardDescription>
-          Automatically imports HDFC, BOM, and BOI transactions from bank alert emails every 6 hours.
-        </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4 pt-2">
@@ -271,14 +268,9 @@ export const GmailIntegrationSection: React.FC = () => {
           <div className="text-xs text-slate-500 py-2">Loading Gmail status...</div>
         ) : !isConnected ? (
           <div className="space-y-3">
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-              <p className="font-medium text-slate-800 dark:text-slate-100">
-                Automatically imports HDFC, BOM, and BOI transactions from alert emails.
-              </p>
-              <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                No emails are stored — only transaction data is extracted (`gmail.readonly` scope only).
-              </p>
+            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>HDFC, BOM, and BOI alert sync (`gmail.readonly`)</span>
             </div>
             <div>
               <Button
@@ -358,10 +350,7 @@ export const GmailIntegrationSection: React.FC = () => {
             <div className="flex items-center justify-between gap-3 px-1 text-xs">
               <div>
                 <span className="font-medium text-slate-800 dark:text-slate-200 block">
-                  Auto-sync every 6 hours: {status?.gmail_sync_enabled ? 'ON' : 'OFF'}
-                </span>
-                <span className="text-slate-500 dark:text-slate-400">
-                  Runs in the background via scheduled sync (`profiles.gmail_sync_enabled`)
+                  Auto-sync (6h): {status?.gmail_sync_enabled ? 'ON' : 'OFF'}
                 </span>
               </div>
 
@@ -394,7 +383,7 @@ export const GmailIntegrationSection: React.FC = () => {
                 Gmail Imported Data ({gmailImportedCount} transaction{gmailImportedCount === 1 ? '' : 's'})
               </div>
               <p className="text-slate-600 dark:text-slate-400">
-                Removes all transactions imported solely by Gmail sync, clears Gmail sync logs, and recalculates account balances. Manual bank statement uploads are untouched.
+                Clears Gmail-only rows and logs; manual uploads remain untouched.
               </p>
             </div>
 

@@ -265,9 +265,6 @@ function DashboardContent() {
                   <h2 className="font-heading font-semibold text-sm text-slate-900 dark:text-white">
                     Wealth &amp; Income Portfolio ({portfolioState?.version || 'V3.5'})
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Consolidated receipts, Flats B-401 &amp; C-1104, MPK Gems, Expected pipeline &amp; Donation tracker
-                  </p>
                 </div>
               </div>
               <Button

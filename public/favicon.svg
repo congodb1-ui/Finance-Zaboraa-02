@@ -1,24 +1,120 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140" width="32" height="32" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 196" fill="none">
   <defs>
-    <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#00E5FF"/>
-      <stop offset="50%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#A855F7"/>
+    <linearGradient id="zcMain" x1="15%" y1="5%" x2="88%" y2="95%">
+      <stop offset="0%" stop-color="#19E6FF" />
+      <stop offset="35%" stop-color="#1D8CFF" />
+      <stop offset="70%" stop-color="#5B5BF6" />
+      <stop offset="100%" stop-color="#8B3DFF" />
     </linearGradient>
-    <linearGradient id="circuitGrad" x1="15%" y1="20%" x2="90%" y2="85%">
-      <stop offset="0%" stop-color="#00F0FF"/>
-      <stop offset="50%" stop-color="#0284C7"/>
-      <stop offset="100%" stop-color="#818CF8"/>
+    <linearGradient id="zcCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22F3FF" />
+      <stop offset="55%" stop-color="#1D8CFF" />
+      <stop offset="100%" stop-color="#6D4AFF" />
     </linearGradient>
   </defs>
-  <path d="M 52 118 C 28 118, 12 102, 12 80 C 12 62, 26 48, 44 46 C 52 24, 76 12, 104 12 C 134 12, 158 28, 166 52 C 182 55, 194 68, 194 84 C 194 104, 178 118, 156 118 Z" stroke="url(#cloudGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 64 56 L 136 56" stroke="url(#circuitGrad)" stroke-width="8" stroke-linecap="round"/>
-  <path d="M 132 58 L 74 102" stroke="url(#circuitGrad)" stroke-width="9" stroke-linecap="round"/>
-  <path d="M 74 102 L 140 102 C 152 102, 160 94, 160 84 C 160 74, 150 68, 140 70" stroke="url(#circuitGrad)" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="64" cy="56" r="8" fill="#00E5FF"/>
-  <circle cx="64" cy="56" r="3.5" fill="#FFFFFF"/>
-  <circle cx="136" cy="56" r="8" fill="#00E5FF"/>
-  <circle cx="136" cy="56" r="3.5" fill="#FFFFFF"/>
-  <circle cx="56" cy="116" r="7" fill="#A855F7"/>
-  <circle cx="130" cy="102" r="7" fill="#38BDF8"/>
+
+  <!-- Outer Cloud Outline (double-rail channel) -->
+  <path
+    d="M 54 176
+       C 22 170, 8 144, 11 114
+       C 14 86, 36 69, 60 66
+       C 74 30, 110 10, 150 10
+       C 186 10, 212 28, 224 62
+       C 254 68, 271 92, 270 124
+       C 269 158, 244 184, 206 184
+       L 74 184"
+    stroke="url(#zcMain)"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M 54 176
+       C 22 170, 8 144, 11 114
+       C 14 86, 36 69, 60 66
+       C 74 30, 110 10, 150 10
+       C 186 10, 212 28, 224 62
+       C 254 68, 271 92, 270 124
+       C 269 158, 244 184, 206 184
+       L 74 184"
+    stroke="#E0F7FF"
+    stroke-opacity="0.22"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Top inner dome crescent -->
+  <path d="M 126 36 Q 150 28 175 36" stroke="url(#zcMain)" stroke-width="4.5" stroke-linecap="round" />
+
+  <!-- Upper horizontal Z bar -->
+  <path
+    d="M 115 56 L 188 56 L 106 154 L 182 154"
+    stroke="url(#zcCyan)"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M 115 56 L 188 56 L 106 154 L 182 154"
+    stroke="#E0F7FF"
+    stroke-opacity="0.25"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Left-mid Z bar & main diagonal to bottom-left node -->
+  <path
+    d="M 78 79 L 136 79 L 73 183"
+    stroke="url(#zcMain)"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Thin right diagonal circuit trace -->
+  <path
+    d="M 192 75 L 154 128 L 194 128"
+    stroke="url(#zcMain)"
+    stroke-width="4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Right C-shaped lobe circuit arc -->
+  <path
+    d="M 204 108 C 234 96, 255 114, 250 138 C 246 158, 224 166, 204 156"
+    stroke="url(#zcMain)"
+    stroke-width="10"
+    stroke-linecap="round"
+  />
+
+  <!-- Left swirl circuit loop -->
+  <path
+    d="M 88 99 L 62 99 C 40 99, 28 114, 32 132 C 36 148, 58 152, 70 134 L 78 121"
+    stroke="url(#zcMain)"
+    stroke-width="5.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Circuit Junction Nodes -->
+  <circle cx="188" cy="56" r="10.5" fill="#1CE8FF" stroke="#0B1120" stroke-opacity="0.25" stroke-width="1.5" />
+  <circle cx="188" cy="56" r="4.5" fill="#E6FCFF" />
+
+  <circle cx="78" cy="79" r="10.5" fill="#1CD8FF" stroke="#0B1120" stroke-opacity="0.25" stroke-width="1.5" />
+  <circle cx="78" cy="79" r="4.5" fill="#E6FCFF" />
+
+  <circle cx="73" cy="183" r="10.5" fill="#8B3DFF" stroke="#0B1120" stroke-opacity="0.25" stroke-width="1.5" />
+  <circle cx="73" cy="183" r="4.5" fill="#E6FCFF" />
+
+  <circle cx="182" cy="154" r="10.5" fill="#1D9BF0" stroke="#0B1120" stroke-opacity="0.25" stroke-width="1.5" />
+  <circle cx="182" cy="154" r="4.5" fill="#E6FCFF" />
+
+  <circle cx="218" cy="73" r="9.5" fill="#635BFF" stroke="#0B1120" stroke-opacity="0.25" stroke-width="1.5" />
+  <circle cx="218" cy="73" r="4" fill="#A5F3FC" />
+
+  <circle cx="78" cy="121" r="4.8" fill="#A5B4FC" />
+  <circle cx="78" cy="121" r="2.2" fill="#FFFFFF" />
 </svg>

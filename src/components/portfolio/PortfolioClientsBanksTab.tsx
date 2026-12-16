@@ -171,33 +171,28 @@ export const PortfolioClientsBanksTab: React.FC<PortfolioClientsBanksTabProps> =
           <p className="mt-1 font-heading font-bold text-2xl text-slate-900 dark:text-white font-tabular">
             {formatPortfolioINR(summary.totalSavedBank)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">All HDFC Kondhwe Khurd · No Swift</p>
+          <p className="mt-1 text-xs text-slate-500">HDFC Kondhwe Khurd</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">Untouched Current Account Reserve</p>
           <p className="mt-1 font-heading font-bold text-2xl text-indigo-600 dark:text-indigo-400 font-tabular">
             {formatPortfolioINR(summary.totalMinimumBankReserve)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">₹25,000 minimum reserve per Current account</p>
+          <p className="mt-1 text-xs text-slate-500">₹25,000 / Current</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">Spendable Above Reserve</p>
           <p className="mt-1 font-heading font-bold text-2xl text-emerald-700 dark:text-emerald-400 font-tabular">
             {formatPortfolioINR(Math.max(0, summary.totalSavedBank - summary.totalMinimumBankReserve))}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Total Saved minus ₹1,00,000 reserve</p>
+          <p className="mt-1 text-xs text-slate-500">Above reserve</p>
         </Card>
       </div>
 
       {/* Bank Accounts Registry */}
       <Card>
         <CardHeader className="flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <CardTitle>Bank Accounts & Closing Balances</CardTitle>
-            <CardDescription>
-              Edit closing balances manually or sync matching accounts from the main Accounts ledger.
-            </CardDescription>
-          </div>
+          <CardTitle>Bank Accounts & Closing Balances</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="secondary"
@@ -327,10 +322,7 @@ export const PortfolioClientsBanksTab: React.FC<PortfolioClientsBanksTabProps> =
       {/* Live Client Totals */}
       <Card>
         <CardHeader>
-          <CardTitle>Client Income Totals (Live Computed)</CardTitle>
-          <CardDescription>
-            Automatically summed from Consolidated Bank Receipts — click any client to view individual transactions.
-          </CardDescription>
+          <CardTitle>Client Income Totals</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">

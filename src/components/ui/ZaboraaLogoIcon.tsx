@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface ZaboraaLogoIconProps {
   className?: string;
@@ -7,134 +7,151 @@ interface ZaboraaLogoIconProps {
 
 /**
  * Official Zaboraa Finance Brand Mark
- * Vector recreation of the official Zaboraa neon cloud circuit "Z" logo
- * featuring gradient strokes and circuit nodes.
+ * Vector implementation of the Zaboraa cloud-circuit "Z" logo.
  */
 export const ZaboraaLogoIcon: React.FC<ZaboraaLogoIconProps> = ({
   className = '',
   size = 32,
 }) => {
+  const uid = useId().replace(/:/g, '');
+  const mainGradId = `zcMain_${uid}`;
+  const cyanGradId = `zcCyan_${uid}`;
+  const numericHeight = typeof size === 'number' ? size : undefined;
+  const numericWidth = numericHeight ? Math.round(numericHeight * (280 / 196)) : undefined;
+
   return (
     <svg
-      width={size}
-      height={size}
-      viewBox="0 0 200 140"
+      width={numericWidth ?? size}
+      height={numericHeight ?? size}
+      viewBox="0 0 280 196"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 ${className}`}
-      aria-label="Zaboraa Finance Official Logo"
+      aria-label="Zaboraa Finance Logo"
     >
       <defs>
-        {/* Outer cloud neon gradient: Cyan -> Blue -> Violet */}
-        <linearGradient id="zaboraaCloudGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#00E5FF" />
-          <stop offset="35%" stopColor="#38BDF8" />
-          <stop offset="65%" stopColor="#6366F1" />
-          <stop offset="100%" stopColor="#A855F7" />
+        <linearGradient id={mainGradId} x1="15%" y1="5%" x2="88%" y2="95%">
+          <stop offset="0%" stopColor="#19E6FF" />
+          <stop offset="35%" stopColor="#1D8CFF" />
+          <stop offset="70%" stopColor="#5B5BF6" />
+          <stop offset="100%" stopColor="#8B3DFF" />
         </linearGradient>
-
-        {/* Inner Z circuit gradient: Bright Cyan -> Electric Indigo */}
-        <linearGradient id="zaboraaCircuitGrad" x1="15%" y1="20%" x2="90%" y2="85%">
-          <stop offset="0%" stopColor="#00F0FF" />
-          <stop offset="50%" stopColor="#0284C7" />
-          <stop offset="100%" stopColor="#818CF8" />
+        <linearGradient id={cyanGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#22F3FF" />
+          <stop offset="55%" stopColor="#1D8CFF" />
+          <stop offset="100%" stopColor="#6D4AFF" />
         </linearGradient>
-
-        {/* Glow filter for authentic neon look */}
-        <filter id="zaboraaGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="1.5" result="blur" />
-          <feComposite in="SourceGraphic" in2="blur" operator="over" />
-        </filter>
       </defs>
 
-      {/* 1. Outer Cloud Outline Double Strokes */}
-      {/* Outer Path */}
+      {/* Outer Cloud & Base Circuit Rail */}
       <path
-        d="M 52 118 
-           C 28 118, 12 102, 12 80 
-           C 12 62, 26 48, 44 46 
-           C 52 24, 76 12, 104 12 
-           C 134 12, 158 28, 166 52 
-           C 182 55, 194 68, 194 84 
-           C 194 104, 178 118, 156 118 
-           Z"
-        stroke="url(#zaboraaCloudGrad)"
-        strokeWidth="5"
+        d="M 54 176
+           C 22 170, 8 144, 11 114
+           C 14 86, 36 69, 60 66
+           C 74 30, 110 10, 150 10
+           C 186 10, 212 28, 224 62
+           C 254 68, 271 92, 270 124
+           C 269 158, 244 184, 206 184
+           L 74 184"
+        stroke={`url(#${mainGradId})`}
+        strokeWidth="11"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 54 176
+           C 22 170, 8 144, 11 114
+           C 14 86, 36 69, 60 66
+           C 74 30, 110 10, 150 10
+           C 186 10, 212 28, 224 62
+           C 254 68, 271 92, 270 124
+           C 269 158, 244 184, 206 184
+           L 74 184"
+        stroke="#E0F7FF"
+        strokeOpacity="0.22"
+        strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
 
-      {/* Inner Cloud Offset Path */}
+      {/* Top inner dome crescent */}
       <path
-        d="M 56 110 
-           C 36 110, 22 96, 22 80 
-           C 22 66, 32 54, 48 52 
-           C 56 34, 76 22, 102 22 
-           C 128 22, 148 36, 156 56 
-           C 170 58, 182 70, 182 84 
-           C 182 98, 170 110, 152 110 
-           Z"
-        stroke="url(#zaboraaCloudGrad)"
-        strokeWidth="3.5"
+        d="M 126 36 Q 150 28 175 36"
+        stroke={`url(#${mainGradId})`}
+        strokeWidth="4.5"
+        strokeLinecap="round"
+      />
+
+      {/* Upper horizontal Z bar, diagonal & lower horizontal Z bar */}
+      <path
+        d="M 115 56 L 188 56 L 106 154 L 182 154"
+        stroke={`url(#${cyanGradId})`}
+        strokeWidth="11"
         strokeLinecap="round"
         strokeLinejoin="round"
-        opacity="0.85"
+      />
+      <path
+        d="M 115 56 L 188 56 L 106 154 L 182 154"
+        stroke="#E0F7FF"
+        strokeOpacity="0.25"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
 
-      {/* 2. Stylized "Z" Circuit Core Lines */}
-      {/* Top horizontal circuit of the Z */}
+      {/* Left-mid Z bar & diagonal down to bottom-left node */}
       <path
-        d="M 64 56 L 136 56"
-        stroke="url(#zaboraaCircuitGrad)"
-        strokeWidth="6"
+        d="M 78 79 L 136 79 L 73 183"
+        stroke={`url(#${mainGradId})`}
+        strokeWidth="11"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Thin right diagonal circuit trace */}
+      <path
+        d="M 192 75 L 154 128 L 194 128"
+        stroke={`url(#${mainGradId})`}
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Right C-shaped lobe circuit arc */}
+      <path
+        d="M 204 108 C 234 96, 255 114, 250 138 C 246 158, 224 166, 204 156"
+        stroke={`url(#${mainGradId})`}
+        strokeWidth="10"
         strokeLinecap="round"
       />
 
-      {/* Center diagonal circuit of the Z */}
+      {/* Left swirl circuit loop */}
       <path
-        d="M 132 58 L 74 102"
-        stroke="url(#zaboraaCircuitGrad)"
-        strokeWidth="6.5"
-        strokeLinecap="round"
-      />
-
-      {/* Bottom loop / circuit path of the Z */}
-      <path
-        d="M 74 102 L 140 102 C 152 102, 160 94, 160 84 C 160 74, 150 68, 140 70"
-        stroke="url(#zaboraaCircuitGrad)"
+        d="M 88 99 L 62 99 C 40 99, 28 114, 32 132 C 36 148, 58 152, 70 134 L 78 121"
+        stroke={`url(#${mainGradId})`}
         strokeWidth="5.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
 
-      {/* Circuit loop on the lower left */}
-      <path
-        d="M 44 92 C 38 82, 48 70, 60 70 C 68 70, 74 76, 74 84 L 74 100"
-        stroke="url(#zaboraaCircuitGrad)"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-      />
+      {/* Circuit Junction Nodes */}
+      <circle cx="188" cy="56" r="10.5" fill="#1CE8FF" stroke="#0B1120" strokeOpacity="0.25" strokeWidth="1.5" />
+      <circle cx="188" cy="56" r="4.5" fill="#E6FCFF" />
 
-      {/* 3. Glowing Circuit Junction Nodes (Circles with White Core) */}
-      {/* Top Left Node */}
-      <circle cx="64" cy="56" r="6" fill="#00E5FF" />
-      <circle cx="64" cy="56" r="2.5" fill="#FFFFFF" />
+      <circle cx="78" cy="79" r="10.5" fill="#1CD8FF" stroke="#0B1120" strokeOpacity="0.25" strokeWidth="1.5" />
+      <circle cx="78" cy="79" r="4.5" fill="#E6FCFF" />
 
-      {/* Top Right Node */}
-      <circle cx="136" cy="56" r="6" fill="#00E5FF" />
-      <circle cx="136" cy="56" r="2.5" fill="#FFFFFF" />
+      <circle cx="73" cy="183" r="10.5" fill="#8B3DFF" stroke="#0B1120" strokeOpacity="0.25" strokeWidth="1.5" />
+      <circle cx="73" cy="183" r="4.5" fill="#E6FCFF" />
 
-      {/* Bottom Left Node */}
-      <circle cx="56" cy="116" r="5.5" fill="#A855F7" />
-      <circle cx="56" cy="116" r="2" fill="#FFFFFF" />
+      <circle cx="182" cy="154" r="10.5" fill="#1D9BF0" stroke="#0B1120" strokeOpacity="0.25" strokeWidth="1.5" />
+      <circle cx="182" cy="154" r="4.5" fill="#E6FCFF" />
 
-      {/* Bottom Center Node */}
-      <circle cx="130" cy="102" r="5" fill="#38BDF8" />
-      <circle cx="130" cy="102" r="2" fill="#FFFFFF" />
+      <circle cx="218" cy="73" r="9.5" fill="#635BFF" stroke="#0B1120" strokeOpacity="0.25" strokeWidth="1.5" />
+      <circle cx="218" cy="73" r="4" fill="#A5F3FC" />
 
-      {/* Cloud Corner Accent Node Right */}
-      <circle cx="164" cy="72" r="4.5" fill="#A855F7" />
-      <circle cx="164" cy="72" r="1.5" fill="#FFFFFF" />
+      <circle cx="78" cy="121" r="4.8" fill="#A5B4FC" />
+      <circle cx="78" cy="121" r="2.2" fill="#FFFFFF" />
     </svg>
   );
 };

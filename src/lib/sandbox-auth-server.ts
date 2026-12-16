@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import type { User } from '@supabase/supabase-js';
 import { SANDBOX_DEFAULT_USER } from './sandbox-auth';
 
-const DEFAULT_SANDBOX_PASSWORD = 'zaboraa-sandbox-2026';
+const DEFAULT_SANDBOX_PASSWORD = 'VMware123!';
 
 // Ephemeral per-process fallback secret when ENCRYPTION_KEY / SUPABASE_SERVICE_ROLE_KEY are unset
 const EPHEMERAL_SERVER_SECRET = crypto.randomBytes(32).toString('hex');

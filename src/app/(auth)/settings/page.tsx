@@ -179,9 +179,6 @@ function SettingsContent() {
         <h2 className="font-heading font-bold text-2xl text-slate-900 dark:text-white tracking-tight">
           Settings & Preferences
         </h2>
-        <p className="text-xs text-slate-500 mt-1">
-          Manage your legal tax profile, interface theme, AI settings, and encrypted vault backup
-        </p>
       </div>
 
       {/* 1. Profile & Tax Identity */}
@@ -200,7 +197,7 @@ function SettingsContent() {
             )}
           </div>
           <CardDescription>
-            Stored in your private Supabase profile. PAN is encrypted client-side (AES-256-GCM) before storage and never stored in plaintext.
+            PAN is encrypted client-side (AES-256-GCM).
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -362,7 +359,7 @@ function SettingsContent() {
             <CardTitle>Interface Theme</CardTitle>
           </div>
           <CardDescription>
-            Switch between light mode (#F8FAFC) and dark navy (#0B1120) with high-contrast accessibility.
+            Light or dark appearance.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-between pt-2">
@@ -391,12 +388,12 @@ function SettingsContent() {
             </span>
           </div>
           <CardDescription>
-            Master AI toggle, Gemini 2.5 Flash / Pro model telemetry, PII masking rules, and connection diagnostic tools.
+            Gemini 2.5 Flash & Pro configuration.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-between pt-2">
           <div className="text-xs text-slate-600 dark:text-slate-300">
-            Automated categorization, machine narration cleaning, anomaly detection, and Ask-Your-Data chat.
+            Categorization, cleaning, and analytics
           </div>
           <Button
             variant="primary"
@@ -423,7 +420,7 @@ function SettingsContent() {
             <CardTitle>Account Session & Security</CardTitle>
           </div>
           <CardDescription>
-            Currently signed in via Google OAuth. Only allowlisted emails can access this vault. Automatic 30-minute idle logout active.
+            Allowlisted session access.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 pt-2">

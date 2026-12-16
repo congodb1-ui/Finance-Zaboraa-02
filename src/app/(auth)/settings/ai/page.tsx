@@ -150,9 +150,6 @@ export default function AISettingsPage() {
             <Sparkles className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
             Gemini AI Settings & Telemetry
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Configure automated categorization, description cleaning, anomaly alerts, and conversational Ask-Your-Data.
-          </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -174,7 +171,7 @@ export default function AISettingsPage() {
             <div>
               <CardTitle className="text-base sm:text-lg">Enable AI Features (Master Switch)</CardTitle>
               <CardDescription className="text-xs mt-1">
-                When enabled, Zaboraa uses Google Gemini for smart transaction categorization, description cleaning, and Ask-Your-Data chat. When disabled, the portal operates strictly via rule-engine automation with zero external AI calls.
+                Controls Gemini categorization, description cleaning, and Ask-Your-Data chat.
               </CardDescription>
             </div>
             <button
@@ -239,7 +236,7 @@ export default function AISettingsPage() {
               <CardTitle className="text-sm">API Key Status</CardTitle>
             </div>
             <CardDescription className="text-xs">
-              Server-side verification of GEMINI_API_KEY (never exposed in client bundle).
+              Server-side GEMINI_API_KEY verification.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -316,10 +313,10 @@ export default function AISettingsPage() {
           </div>
           <div className="space-y-1 text-xs">
             <h3 className="font-heading font-bold text-sm text-slate-900 dark:text-white">
-              Data Privacy & Redaction Policy (Non-Negotiable)
+              Data Privacy & Redaction Policy
             </h3>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-[11px]">
-              Transaction descriptions are sanitized before being sent to Google Gemini for analysis. Account numbers, PAN, Aadhaar, full name, mobile numbers, emails, addresses, and exact balances are <strong>NEVER</strong> sent. All AI calls pass through a local regex sanitization layer before egress.
+              Account numbers, PAN, Aadhaar, contacts, and exact balances are redacted before egress.
             </p>
           </div>
         </CardContent>
@@ -330,7 +327,7 @@ export default function AISettingsPage() {
         <CardHeader>
           <CardTitle className="text-sm">Test AI Connection</CardTitle>
           <CardDescription className="text-xs">
-            Send a single test prompt to verify end-to-end communication with the Gemini model.
+            Verify Gemini API connectivity.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">

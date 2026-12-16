@@ -82,9 +82,6 @@ export default function BudgetsPage() {
             <Target className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
             Category Budgets & Targets
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Set and track spending boundaries across categories with automated threshold alerts.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -192,9 +189,6 @@ export default function BudgetsPage() {
           <h3 className="font-heading font-semibold text-base text-slate-800 dark:text-slate-200">
             No budgets configured for FY {selectedFY} ({selectedPeriod})
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto">
-            Create monthly or quarterly budgets for key categories like Food, Utilities, or Travel to keep your spending on track.
-          </p>
           <Button
             variant="primary"
             size="sm"

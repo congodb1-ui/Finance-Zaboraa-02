@@ -19,8 +19,14 @@ var __export = (target, all) => {
 function createClient() {
   throw new Error("Serverless bundle requires an explicit server Supabase client argument.");
 }
+var supabase;
 var init_client = __esm({
   "server-supabase-stub:../supabase/client"() {
+    supabase = new Proxy({}, {
+      get() {
+        throw new Error("Serverless bundle requires an explicit server Supabase client argument.");
+      }
+    });
   }
 });
 
@@ -367,14 +373,14 @@ var init_rules_engine = __esm({
 
 // src/lib/actions/rules.ts
 async function getRules(client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     return [];
   }
-  const { data, error } = await supabase.from("transaction_rules").select("*, categories(id, name, color_index), workspaces(id, name)").eq("user_id", user.id).order("priority", { ascending: true });
+  const { data, error } = await supabase2.from("transaction_rules").select("*, categories(id, name, color_index), workspaces(id, name)").eq("user_id", user.id).order("priority", { ascending: true });
   if (error || !data) {
     console.error("Error fetching rules:", error?.message);
     return [];
@@ -630,15 +636,15 @@ var init_balance_utils = __esm({
 
 // src/lib/actions/accounts.ts
 async function getAccounts(client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user },
     error: authError
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (authError || !user) {
     return [];
   }
-  const { data, error } = await supabase.from("accounts").select("*").eq("user_id", user.id).order("name", { ascending: true });
+  const { data, error } = await supabase2.from("accounts").select("*").eq("user_id", user.id).order("name", { ascending: true });
   if (error || !data) {
     console.error("Error fetching accounts:", error?.message);
     return [];
@@ -652,7 +658,7 @@ async function getAccounts(client) {
       const PAGE_SIZE = 1e3;
       let from = 0;
       while (true) {
-        const q = supabase.from("transactions").select("account_id, txn_date, debit, credit, balance, balance_after").eq("user_id", user.id).in("account_id", accountIds).order("txn_date", { ascending: true }).order("created_at", { ascending: true });
+        const q = supabase2.from("transactions").select("account_id, txn_date, debit, credit, balance, balance_after").eq("user_id", user.id).in("account_id", accountIds).order("txn_date", { ascending: true }).order("created_at", { ascending: true });
         const { data: pageRows, error: pageErr } = typeof q.range === "function" ? await q.range(from, from + PAGE_SIZE - 1) : await q;
         if (pageErr || !pageRows || pageRows.length === 0) break;
         collected.push(...pageRows);
@@ -663,7 +669,7 @@ async function getAccounts(client) {
     };
     const [txnRows, { data: uploadRows }] = await Promise.all([
       fetchAllAccountTxns(),
-      supabase.from("statement_uploads").select("account_id, imported_at").eq("user_id", user.id).eq("status", "imported").in("account_id", accountIds).order("imported_at", { ascending: false })
+      supabase2.from("statement_uploads").select("account_id, imported_at").eq("user_id", user.id).eq("status", "imported").in("account_id", accountIds).order("imported_at", { ascending: false })
     ]);
     for (const tx of txnRows) {
       const list = txnsByAccount.get(tx.account_id) || [];
@@ -701,14 +707,14 @@ var init_accounts = __esm({
 
 // src/lib/actions/categories.ts
 async function getCategories(client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     return [];
   }
-  const { data, error } = await supabase.from("categories").select("*").or(`user_id.eq.${user.id},is_system.eq.true`).order("is_income", { ascending: false }).order("name", { ascending: true });
+  const { data, error } = await supabase2.from("categories").select("*").or(`user_id.eq.${user.id},is_system.eq.true`).order("is_income", { ascending: false }).order("name", { ascending: true });
   if (error || !data) {
     console.error("Error fetching categories:", error?.message);
     return [];
@@ -723,14 +729,14 @@ var init_categories = __esm({
 
 // src/lib/actions/workspaces.ts
 async function getWorkspaces(client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     return [];
   }
-  const { data, error } = await supabase.from("workspaces").select("*").eq("user_id", user.id).order("name", { ascending: true });
+  const { data, error } = await supabase2.from("workspaces").select("*").eq("user_id", user.id).order("name", { ascending: true });
   if (error || !data) {
     console.error("Error fetching workspaces:", error?.message);
     return [];
@@ -837,20 +843,20 @@ var init_utils = __esm({
 
 // src/lib/actions/upload.ts
 async function getUploadDetails(uploadId, client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     return { upload: null, transactions: [] };
   }
-  const { data: uploadData } = await supabase.from("statement_uploads").select("*, accounts(id, name, bank_name, account_number_last4)").eq("id", uploadId).eq("user_id", user.id).maybeSingle();
+  const { data: uploadData } = await supabase2.from("statement_uploads").select("*, accounts(id, name, bank_name, account_number_last4)").eq("id", uploadId).eq("user_id", user.id).maybeSingle();
   const stagedData = [];
   {
     const PAGE_SIZE = 1e3;
     let from = 0;
     while (true) {
-      const q = supabase.from("staged_transactions").select("*").eq("upload_id", uploadId).eq("user_id", user.id).order("created_at", { ascending: true });
+      const q = supabase2.from("staged_transactions").select("*").eq("upload_id", uploadId).eq("user_id", user.id).order("created_at", { ascending: true });
       const { data: pageRows, error: pageErr } = typeof q.range === "function" ? await q.range(from, from + PAGE_SIZE - 1) : await q;
       if (pageErr || !pageRows || pageRows.length === 0) break;
       stagedData.push(...pageRows);
@@ -872,18 +878,18 @@ async function getUploadDetails(uploadId, client) {
   };
 }
 async function syncAccountBalance(accountId, client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user || !accountId) return 0;
-  const { data: acc } = await supabase.from("accounts").select("opening_balance").eq("id", accountId).eq("user_id", user.id).maybeSingle();
+  const { data: acc } = await supabase2.from("accounts").select("opening_balance").eq("id", accountId).eq("user_id", user.id).maybeSingle();
   const txns = [];
   {
     const PAGE_SIZE = 1e3;
     let from = 0;
     while (true) {
-      const q = supabase.from("transactions").select("txn_date, debit, credit, balance, balance_after").eq("account_id", accountId).eq("user_id", user.id).order("txn_date", { ascending: true }).order("created_at", { ascending: true });
+      const q = supabase2.from("transactions").select("txn_date, debit, credit, balance, balance_after").eq("account_id", accountId).eq("user_id", user.id).order("txn_date", { ascending: true }).order("created_at", { ascending: true });
       const { data: pageRows, error: pageErr } = typeof q.range === "function" ? await q.range(from, from + PAGE_SIZE - 1) : await q;
       if (pageErr || !pageRows || pageRows.length === 0) break;
       txns.push(...pageRows);
@@ -894,7 +900,7 @@ async function syncAccountBalance(accountId, client) {
   const openBal = Number(acc?.opening_balance ?? 0);
   const { ordered: chronologicalTxns } = orderTransactionsChronologically(txns);
   const newBal = computeAuthoritativeAccountBalance(openBal, chronologicalTxns);
-  await supabase.from("accounts").update({ current_balance: newBal, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", accountId).eq("user_id", user.id);
+  await supabase2.from("accounts").update({ current_balance: newBal, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", accountId).eq("user_id", user.id);
   return newBal;
 }
 var init_upload = __esm({
@@ -908,10 +914,10 @@ var init_upload = __esm({
 
 // src/lib/actions/aiSettings.ts
 async function getAiSettings(supabaseClient) {
-  const supabase = supabaseClient || createClient();
+  const supabase2 = supabaseClient || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     return {
       ai_enabled: true,
@@ -921,7 +927,7 @@ async function getAiSettings(supabaseClient) {
       dismissed_anomaly_ids: []
     };
   }
-  const { data, error } = await supabase.from("ai_settings").select(AI_SETTINGS_SELECT).eq("user_id", user.id).maybeSingle();
+  const { data, error } = await supabase2.from("ai_settings").select(AI_SETTINGS_SELECT).eq("user_id", user.id).maybeSingle();
   if (error || !data) {
     if (error) {
       console.error("Error fetching AI settings:", error.message);
@@ -953,9 +959,21 @@ var init_aiSettings = __esm({
   }
 });
 
-// server-parser-stub:./pdf
+// heavy-parser-stub:browser-parser-stub
+var GlobalWorkerOptions;
+var init_browser_parser_stub = __esm({
+  "heavy-parser-stub:browser-parser-stub"() {
+    GlobalWorkerOptions = {};
+  }
+});
+
+// src/lib/parsers/pdf.ts
 var init_pdf = __esm({
-  "server-parser-stub:./pdf"() {
+  "src/lib/parsers/pdf.ts"() {
+    init_browser_parser_stub();
+    if (typeof window !== "undefined") {
+      GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+    }
   }
 });
 
@@ -1054,7 +1072,7 @@ function textContainsOwnerName(rawText, ownerNames) {
   }
   return false;
 }
-async function detectAndLinkSelfTransfers(supabase, userId, newTransactionIds) {
+async function detectAndLinkSelfTransfers(supabase2, userId, newTransactionIds) {
   if (!userId || !newTransactionIds || newTransactionIds.length === 0) {
     return { pairsLinked: 0, flaggedForReview: 0 };
   }
@@ -1064,7 +1082,7 @@ async function detectAndLinkSelfTransfers(supabase, userId, newTransactionIds) {
     const collected = [];
     for (let i = 0; i < newTransactionIds.length; i += IN_CHUNK) {
       const slice = newTransactionIds.slice(i, i + IN_CHUNK);
-      const { data, error } = await supabase.from("transactions").select(SELECT_FIELDS).eq("user_id", userId).in("id", slice);
+      const { data, error } = await supabase2.from("transactions").select(SELECT_FIELDS).eq("user_id", userId).in("id", slice);
       if (error) return { data: collected, error };
       if (data) collected.push(...data);
     }
@@ -1072,9 +1090,9 @@ async function detectAndLinkSelfTransfers(supabase, userId, newTransactionIds) {
   };
   const [{ data: newRows, error: newErr }, { data: accounts }, { data: profile }, { data: selfTransferCat }] = await Promise.all([
     queryNewRowsInChunks(),
-    supabase.from("accounts").select("id, operated_by_owner").eq("user_id", userId),
-    supabase.from("profiles").select("owner_full_name, full_name").eq("user_id", userId).maybeSingle(),
-    supabase.from("categories").select("id").eq("name", "Self Transfer").eq("is_system", true).maybeSingle()
+    supabase2.from("accounts").select("id, operated_by_owner").eq("user_id", userId),
+    supabase2.from("profiles").select("owner_full_name, full_name").eq("user_id", userId).maybeSingle(),
+    supabase2.from("categories").select("id").eq("name", "Self Transfer").eq("is_system", true).maybeSingle()
   ]);
   if (newErr || !newRows || newRows.length === 0) {
     return { pairsLinked: 0, flaggedForReview: 0 };
@@ -1111,7 +1129,7 @@ async function detectAndLinkSelfTransfers(supabase, userId, newTransactionIds) {
     const PAGE_SIZE = 1e3;
     let from = 0;
     while (true) {
-      const q = supabase.from("transactions").select(SELECT_FIELDS).eq("user_id", userId).is("transfer_pair_id", null).gte("txn_date", minWindowIso).lte("txn_date", maxWindowIso);
+      const q = supabase2.from("transactions").select(SELECT_FIELDS).eq("user_id", userId).is("transfer_pair_id", null).gte("txn_date", minWindowIso).lte("txn_date", maxWindowIso);
       const { data: pageRows, error: pageErr } = typeof q.range === "function" ? await q.range(from, from + PAGE_SIZE - 1) : await q;
       if (pageErr || !pageRows || pageRows.length === 0) break;
       collected.push(...pageRows);
@@ -1125,7 +1143,7 @@ async function detectAndLinkSelfTransfers(supabase, userId, newTransactionIds) {
     const collected = [];
     for (let i = 0; i < values.length; i += IN_CHUNK) {
       const slice = values.slice(i, i + IN_CHUNK);
-      const { data } = await supabase.from("transactions").select(SELECT_FIELDS).eq("user_id", userId).in(column, slice);
+      const { data } = await supabase2.from("transactions").select(SELECT_FIELDS).eq("user_id", userId).in(column, slice);
       if (data) collected.push(...data);
     }
     return collected;
@@ -1153,7 +1171,7 @@ async function detectAndLinkSelfTransfers(supabase, userId, newTransactionIds) {
     pairedIds.add(b.id);
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     await Promise.all([
-      supabase.from("transactions").update({
+      supabase2.from("transactions").update({
         is_self_transfer: true,
         is_transfer: true,
         txn_type: "transfer",
@@ -1162,7 +1180,7 @@ async function detectAndLinkSelfTransfers(supabase, userId, newTransactionIds) {
         status,
         updated_at: nowIso
       }).eq("id", a.id).eq("user_id", userId),
-      supabase.from("transactions").update({
+      supabase2.from("transactions").update({
         is_self_transfer: true,
         is_transfer: true,
         txn_type: "transfer",
@@ -1574,14 +1592,14 @@ function calculateSimilarity(str1, str2) {
   return 2 * common / (s1.length + s2.length);
 }
 async function matchAndAdvanceRecurring(importedTxn, client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     throw new Error("Unauthorized");
   }
-  const { data: activeItems, error } = await supabase.from("recurring_transactions").select("*").eq("user_id", user.id).eq("is_active", true);
+  const { data: activeItems, error } = await supabase2.from("recurring_transactions").select("*").eq("user_id", user.id).eq("is_active", true);
   if (error || !activeItems || activeItems.length === 0) {
     return null;
   }
@@ -1597,7 +1615,7 @@ async function matchAndAdvanceRecurring(importedTxn, client) {
     if (similarity >= 0.8) {
       const nextDueDate = advanceDueDate(item.next_due_date, item.frequency);
       const updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-      const { data: updated } = await supabase.from("recurring_transactions").update({
+      const { data: updated } = await supabase2.from("recurring_transactions").update({
         last_seen_date: importedTxn.txn_date,
         next_due_date: nextDueDate,
         updated_at: updatedAt
@@ -1613,18 +1631,18 @@ async function matchAndAdvanceRecurring(importedTxn, client) {
   return null;
 }
 async function getRecurringTransactions(client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     return [];
   }
   const [accounts, categories, workspaces, { data, error }] = await Promise.all([
-    getAccounts(supabase),
-    getCategories(supabase),
-    getWorkspaces(supabase),
-    supabase.from("recurring_transactions").select("*").eq("user_id", user.id).order("next_due_date", { ascending: true })
+    getAccounts(supabase2),
+    getCategories(supabase2),
+    getWorkspaces(supabase2),
+    supabase2.from("recurring_transactions").select("*").eq("user_id", user.id).order("next_due_date", { ascending: true })
   ]);
   if (error || !data) {
     console.error("Error fetching recurring transactions:", error?.message);
@@ -1639,19 +1657,19 @@ async function getRecurringTransactions(client) {
   }));
 }
 async function createRecurringTransaction(data, client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     throw new Error("Unauthorized");
   }
   const [accounts, categories, workspaces] = await Promise.all([
-    getAccounts(supabase),
-    getCategories(supabase),
-    getWorkspaces(supabase)
+    getAccounts(supabase2),
+    getCategories(supabase2),
+    getWorkspaces(supabase2)
   ]);
-  const { data: inserted, error } = await supabase.from("recurring_transactions").insert({
+  const { data: inserted, error } = await supabase2.from("recurring_transactions").insert({
     user_id: user.id,
     account_id: data.account_id,
     description: data.description.trim(),
@@ -1676,10 +1694,10 @@ async function createRecurringTransaction(data, client) {
   };
 }
 async function updateRecurringTransaction(id, updates, client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     throw new Error("Unauthorized");
   }
@@ -1697,14 +1715,14 @@ async function updateRecurringTransaction(id, updates, client) {
   if (updates.last_seen_date !== void 0) updatePayload.last_seen_date = updates.last_seen_date;
   if (updates.is_active !== void 0) updatePayload.is_active = updates.is_active;
   if (updates.notes !== void 0) updatePayload.notes = updates.notes?.trim() || null;
-  const { data: updated, error } = await supabase.from("recurring_transactions").update(updatePayload).eq("id", id).eq("user_id", user.id).select().single();
+  const { data: updated, error } = await supabase2.from("recurring_transactions").update(updatePayload).eq("id", id).eq("user_id", user.id).select().single();
   if (error || !updated) {
     throw new Error(error?.message || "Recurring item not found");
   }
   const [accounts, categories, workspaces] = await Promise.all([
-    getAccounts(supabase),
-    getCategories(supabase),
-    getWorkspaces(supabase)
+    getAccounts(supabase2),
+    getCategories(supabase2),
+    getWorkspaces(supabase2)
   ]);
   return {
     ...updated,
@@ -1718,14 +1736,14 @@ async function toggleRecurringActive(id, is_active, client) {
   return updateRecurringTransaction(id, { is_active }, client);
 }
 async function deleteRecurringTransaction(id, client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     throw new Error("Unauthorized");
   }
-  const { error } = await supabase.from("recurring_transactions").delete().eq("id", id).eq("user_id", user.id);
+  const { error } = await supabase2.from("recurring_transactions").delete().eq("id", id).eq("user_id", user.id);
   if (error) {
     throw new Error(error.message);
   }
@@ -1959,7 +1977,7 @@ async function categorizeTransactionsWithAI(transactions, categories, profileNam
     };
   }
   const candidates = transactions.filter(
-    (t) => !t.category_id && !t.is_transfer && t.txn_type !== "transfer"
+    (t) => !t.category_id && !t.is_manual && !t.manual_category_locked && !t.is_transfer && t.txn_type !== "transfer"
   );
   if (candidates.length === 0) {
     return {
@@ -2198,14 +2216,14 @@ function getDedupKey(date, desc, debit, credit, accountId = "", utr = null) {
   return `${accountId}|${date}|${amtVal}|desc:${normDesc}`;
 }
 async function commitUploadTransactions(uploadId, replacePreviousId, client, aiEnabledOverride) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     throw new Error("Unauthorized");
   }
-  const details = await getUploadDetails(uploadId, supabase);
+  const details = await getUploadDetails(uploadId, supabase2);
   const upload = details.upload;
   if (!upload) {
     throw new Error(`Upload not found for ID: ${uploadId}`);
@@ -2215,11 +2233,11 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
     throw new Error("No staged transactions available to commit.");
   }
   if (replacePreviousId) {
-    const { error: delPrevErr } = await supabase.from("transactions").delete().eq("upload_id", replacePreviousId).eq("user_id", user.id);
+    const { error: delPrevErr } = await supabase2.from("transactions").delete().eq("upload_id", replacePreviousId).eq("user_id", user.id);
     if (delPrevErr) {
       throw new Error(`Failed to clear replaced upload transactions: ${delPrevErr.message}`);
     }
-    await supabase.from("statement_uploads").update({
+    await supabase2.from("statement_uploads").update({
       status: "replaced",
       updated_at: (/* @__PURE__ */ new Date()).toISOString()
     }).eq("id", replacePreviousId).eq("user_id", user.id);
@@ -2268,7 +2286,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
     const CHUNK = 150;
     for (let i = 0; i < values.length; i += CHUNK) {
       const slice = values.slice(i, i + CHUNK);
-      let q = supabase.from("transactions").select(candidateFields).eq("user_id", user.id);
+      let q = supabase2.from("transactions").select(candidateFields).eq("user_id", user.id);
       if (accountScoped) {
         q = q.eq("account_id", accountScoped);
       }
@@ -2283,7 +2301,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
     const PAGE_SIZE = 1e3;
     let from = 0;
     while (true) {
-      const q = supabase.from("transactions").select(candidateFields).eq("user_id", user.id).eq("account_id", upload.account_id).or(`upload_id.is.null,upload_id.neq.${uploadId}`).gte("txn_date", minWindowDate).lte("txn_date", maxWindowDate).order("txn_date", { ascending: true }).order("id", { ascending: true });
+      const q = supabase2.from("transactions").select(candidateFields).eq("user_id", user.id).eq("account_id", upload.account_id).or(`upload_id.is.null,upload_id.neq.${uploadId}`).gte("txn_date", minWindowDate).lte("txn_date", maxWindowDate).order("txn_date", { ascending: true }).order("id", { ascending: true });
       const { data: pageRows, error: pageErr } = typeof q.range === "function" ? await q.range(from, from + PAGE_SIZE - 1) : await q;
       if (pageErr) return { data: collected, error: pageErr };
       if (!pageRows || pageRows.length === 0) break;
@@ -2401,7 +2419,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
     const batch = enrichmentUpdates.slice(i, i + UPDATE_BATCH_SIZE);
     await Promise.all(
       batch.map(
-        (enr) => supabase.from("transactions").update({
+        (enr) => supabase2.from("transactions").update({
           ...enr.patch,
           updated_at: nowEnrichIso
         }).eq("id", enr.id).eq("user_id", user.id)
@@ -2412,15 +2430,15 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
     const batch = duplicateUpdates.slice(i, i + UPDATE_BATCH_SIZE);
     await Promise.all(
       batch.map(
-        (dup) => supabase.from("staged_transactions").update({ is_duplicate: true, duplicate_of_id: dup.duplicate_of_id }).eq("id", dup.id).eq("user_id", user.id)
+        (dup) => supabase2.from("staged_transactions").update({ is_duplicate: true, duplicate_of_id: dup.duplicate_of_id }).eq("id", dup.id).eq("user_id", user.id)
       )
     );
   }
   const [activeRules, categories, workspaces, accounts] = await Promise.all([
-    getRules(supabase),
-    getCategories(supabase),
-    getWorkspaces(supabase),
-    getAccounts(supabase)
+    getRules(supabase2),
+    getCategories(supabase2),
+    getWorkspaces(supabase2),
+    getAccounts(supabase2)
   ]);
   const uploadAccount = accounts.find((a) => a.id === upload.account_id);
   const ruleAccountContext = {
@@ -2539,7 +2557,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
   const CHUNK_SIZE = 500;
   for (let i = 0; i < finalInsertPayloads.length; i += CHUNK_SIZE) {
     const chunk = finalInsertPayloads.slice(i, i + CHUNK_SIZE);
-    const { data: insertedRows, error: insertErr } = await supabase.from("transactions").insert(chunk).select(TRANSACTION_SELECT);
+    const { data: insertedRows, error: insertErr } = await supabase2.from("transactions").insert(chunk).select(TRANSACTION_SELECT);
     if (insertErr) {
       throw new Error(`Failed to commit transactions: ${insertErr.message}`);
     }
@@ -2550,7 +2568,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
     }
   }
   try {
-    const { data: activeRecurring } = await supabase.from("recurring_transactions").select("id").eq("user_id", user.id).eq("is_active", true).limit(1);
+    const { data: activeRecurring } = await supabase2.from("recurring_transactions").select("id").eq("user_id", user.id).eq("is_active", true).limit(1);
     if (activeRecurring && activeRecurring.length > 0) {
       const { matchAndAdvanceRecurring: matchAndAdvanceRecurring2 } = await Promise.resolve().then(() => (init_recurring(), recurring_exports));
       for (const newTx of newlyInsertedTransactions) {
@@ -2562,7 +2580,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
             txn_date: newTx.txn_date,
             account_id: newTx.account_id
           },
-          supabase
+          supabase2
         );
         if (matchedRec) {
           newTx.is_recurring = true;
@@ -2576,14 +2594,14 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
   let transferPairsFound = 0;
   if (newlyInsertedTransactions.length > 0) {
     const newIds = newlyInsertedTransactions.map((t) => t.id);
-    const detection = await detectAndLinkSelfTransfers(supabase, user.id, newIds);
+    const detection = await detectAndLinkSelfTransfers(supabase2, user.id, newIds);
     transferPairsFound = detection.pairsLinked;
     if (transferPairsFound > 0) {
       const refreshedLinks = [];
       const IN_CHUNK = 150;
       for (let i = 0; i < newIds.length; i += IN_CHUNK) {
         const slice = newIds.slice(i, i + IN_CHUNK);
-        const { data: chunkRows } = await supabase.from("transactions").select("id, is_transfer, is_self_transfer, transfer_pair_id, category_id, txn_type, status").eq("user_id", user.id).in("id", slice);
+        const { data: chunkRows } = await supabase2.from("transactions").select("id, is_transfer, is_self_transfer, transfer_pair_id, category_id, txn_type, status").eq("user_id", user.id).in("id", slice);
         if (chunkRows) refreshedLinks.push(...chunkRows);
       }
       const linkMap = /* @__PURE__ */ new Map();
@@ -2604,7 +2622,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
     }
   }
   const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-  const { error: uploadUpdateErr } = await supabase.from("statement_uploads").update({
+  const { error: uploadUpdateErr } = await supabase2.from("statement_uploads").update({
     status: "imported",
     imported_count: newlyInsertedTransactions.length,
     duplicate_count: duplicateCount,
@@ -2615,7 +2633,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
     throw new Error(`Failed to finalize upload record: ${uploadUpdateErr.message}`);
   }
   try {
-    await syncAccountBalance(upload.account_id, supabase);
+    await syncAccountBalance(upload.account_id, supabase2);
   } catch (balErr) {
     console.warn("Account balance sync notice:", balErr);
   }
@@ -2624,7 +2642,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
     if (typeof aiEnabledOverride === "boolean") {
       isAiEnabled = aiEnabledOverride;
     } else {
-      const aiSettings = await getAiSettings(supabase);
+      const aiSettings = await getAiSettings(supabase2);
       isAiEnabled = typeof window !== "undefined" ? aiSettings.ai_enabled : aiSettings.ai_enabled && Boolean(process.env.GEMINI_API_KEY);
     }
     if (isAiEnabled && newlyInsertedTransactions.length > 0) {
@@ -2643,7 +2661,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
         const batch = cleanPatches.slice(i, i + 25);
         await Promise.all(
           batch.map(
-            (p) => supabase.from("transactions").update({ description: p.cleaned_description }).eq("id", p.id).eq("user_id", user.id)
+            (p) => supabase2.from("transactions").update({ description: p.cleaned_description }).eq("id", p.id).eq("user_id", user.id)
           )
         );
       }
@@ -2654,7 +2672,7 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
         const { categorizeTransactionsWithAI: categorizeTransactionsWithAI2 } = await Promise.resolve().then(() => (init_categorize(), categorize_exports));
         const catRes = await categorizeTransactionsWithAI2(uncategorized, categories);
         if (catRes.results.length > 0) {
-          await applyAICategorizations(catRes.results, supabase);
+          await applyAICategorizations(catRes.results, supabase2);
         }
       }
       const { detectAnomaliesWithAI: detectAnomaliesWithAI2 } = await Promise.resolve().then(() => (init_anomalies(), anomalies_exports));
@@ -2674,10 +2692,10 @@ async function commitUploadTransactions(uploadId, replacePreviousId, client, aiE
   };
 }
 async function applyAICategorizations(results, client) {
-  const supabase = client || createClient();
+  const supabase2 = client || createClient();
   const {
     data: { user }
-  } = await supabase.auth.getUser();
+  } = await supabase2.auth.getUser();
   if (!user) {
     throw new Error("Unauthorized");
   }
@@ -2686,8 +2704,8 @@ async function applyAICategorizations(results, client) {
   }
   const targetIds = results.map((r) => r.transaction_id);
   const [{ data: txRows }, { data: auditRows }] = await Promise.all([
-    supabase.from("transactions").select("id, category_id, is_manual, category_source").eq("user_id", user.id).in("id", targetIds),
-    supabase.from("audit_log").select("record_id, new_data").eq("user_id", user.id).eq("table_name", "transactions").eq("action", "update").in("record_id", targetIds)
+    supabase2.from("transactions").select("id, category_id, is_manual, category_source").eq("user_id", user.id).in("id", targetIds),
+    supabase2.from("audit_log").select("record_id, new_data").eq("user_id", user.id).eq("table_name", "transactions").eq("action", "update").in("record_id", targetIds)
   ]);
   const txMap = /* @__PURE__ */ new Map();
   for (const row of txRows || []) {
@@ -2707,7 +2725,7 @@ async function applyAICategorizations(results, client) {
     if (tx.is_manual || tx.category_source === "manual" || userEditedIds.has(tx.id)) continue;
     if ((res.confidence === "high" || res.confidence === "medium") && res.category_id) {
       const oldCat = tx.category_id;
-      const { error: updateErr } = await supabase.from("transactions").update({
+      const { error: updateErr } = await supabase2.from("transactions").update({
         category_id: res.category_id,
         category_source: "ai_suggested",
         updated_at: (/* @__PURE__ */ new Date()).toISOString()

@@ -133,16 +133,11 @@ function PortfolioContent() {
       {/* Header Bar */}
       <div className="bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-4">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <BriefcaseBusiness className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-              <h1 className="font-heading font-bold text-xl text-slate-900 dark:text-white tracking-tight">
-                Wealth &amp; Income Portfolio
-              </h1>
-            </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Bank amount is truth · Feb 2023 – Dec 2026 Consolidated Registry · Editable &amp; Persistent
-            </p>
+          <div className="flex items-center gap-2">
+            <BriefcaseBusiness className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <h1 className="font-heading font-bold text-xl text-slate-900 dark:text-white tracking-tight">
+              Wealth &amp; Income Portfolio
+            </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

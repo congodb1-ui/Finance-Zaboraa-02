@@ -170,16 +170,10 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
               id="google-signin-title"
               className="font-heading font-bold text-lg text-slate-900 dark:text-white pt-2"
             >
-              Sign in to your private vault
+              Zaboraa Finance Sign In
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {clientId ? (
-                <>
-                  Direct Google authentication for <span className="font-mono">finance.zaboraa.com</span>
-                </>
-              ) : (
-                'Sandbox verification sign-in'
-              )}
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+              {clientId ? 'finance.zaboraa.com' : 'Sandbox sign-in'}
             </p>
           </div>
           <button
@@ -290,11 +284,7 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
 
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
           <ShieldCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-          <span>
-            {clientId
-              ? 'Verified by Zaboraa Finance server allowlist with strict Supabase Row-Level Security.'
-              : 'Temporary sandbox access for verification. Remove local password auth before production.'}
-          </span>
+          <span>{clientId ? 'Owner allowlist & RLS enforced' : 'Local sandbox access'}</span>
         </div>
       </div>
     </div>

@@ -220,12 +220,7 @@ export const PortfolioExpectedTab: React.FC<PortfolioExpectedTabProps> = ({
       {/* Pending / Expected Table */}
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-3">
-          <div>
-            <CardTitle>Ongoing Expected Pipeline</CardTitle>
-            <CardDescription>
-              Rule: Bank amount wins when received. Marking received moves actual INR credit into Consolidated Receipts and updates Donation + Living.
-            </CardDescription>
-          </div>
+          <CardTitle>Ongoing Expected Pipeline</CardTitle>
           <Button variant="primary" size="sm" onClick={openAdd} leftIcon={<Plus className="w-3.5 h-3.5" />}>
             Add Expected Project
           </Button>
@@ -333,9 +328,6 @@ export const PortfolioExpectedTab: React.FC<PortfolioExpectedTabProps> = ({
         <Card>
           <CardHeader>
             <CardTitle>Converted to Bank Income</CardTitle>
-            <CardDescription>
-              Historical expected items settled into verified bank receipts
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">

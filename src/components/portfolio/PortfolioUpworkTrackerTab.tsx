@@ -180,7 +180,7 @@ export const PortfolioUpworkTrackerTab: React.FC<PortfolioUpworkTrackerTabProps>
             <p className="mt-1 font-heading font-bold text-2xl text-emerald-700 dark:text-emerald-400 font-tabular">
               {formatPortfolioINR(upwork.bankedInr)}
             </p>
-            <p className="mt-1 text-xs text-slate-500">Transfer verification · Never double-counted</p>
+            <p className="mt-1 text-xs text-slate-500">HDFC 3597</p>
           </Card>
           <Card className="p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">Upwork Account Balance</p>
@@ -326,9 +326,6 @@ export const PortfolioUpworkTrackerTab: React.FC<PortfolioUpworkTrackerTabProps>
       <Card>
         <CardHeader>
           <CardTitle>Open Decisions & Pending Verifications ({openItems.length})</CardTitle>
-          <CardDescription>
-            Track pending checks and decisions (mark resolved when complete).
-          </CardDescription>
         </CardHeader>
           <CardContent className="space-y-4">
             <form onSubmit={handleAddTrackerItem} className="flex flex-col sm:flex-row gap-2">
@@ -394,12 +391,7 @@ export const PortfolioUpworkTrackerTab: React.FC<PortfolioUpworkTrackerTabProps>
       {/* Tracker vs Bank Amount Reconciliation Table */}
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-3">
-          <div>
-            <CardTitle>Tracker vs Bank Amount Reconciliation</CardTitle>
-            <CardDescription>
-              Rule: Tracker vs Bank differences under ₹2 are automatically treated as matched · Bank amount is truth.
-            </CardDescription>
-          </div>
+          <CardTitle>Tracker vs Bank Amount Reconciliation</CardTitle>
           <Button variant="secondary" size="sm" onClick={() => setIsRecModalOpen(true)} leftIcon={<Plus className="w-3.5 h-3.5" />}>
             Add Comparison
           </Button>

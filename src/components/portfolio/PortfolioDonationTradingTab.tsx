@@ -211,32 +211,27 @@ export const PortfolioDonationTradingTab: React.FC<PortfolioDonationTradingTabPr
             >
               {formatPortfolioINR(summary.tradingNetPnl)}
             </p>
-            <p className="mt-1 text-xs text-slate-500">All 3 broker accounts closed to ₹0</p>
+            <p className="mt-1 text-xs text-slate-500">3 closed accounts</p>
           </Card>
           <Card className="p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">Donation Funds Inside Loss</p>
             <p className="mt-1 font-heading font-bold text-2xl text-slate-900 dark:text-white font-tabular">
               {formatPortfolioINR(summary.donation.lostMcx)}
             </p>
-            <p className="mt-1 text-xs text-slate-500">₹9,60,500 + ₹5,95,000 confirmed (₹1,10,748 withdrawn for silver)</p>
+            <p className="mt-1 text-xs text-slate-500">₹9.61L + ₹5.95L</p>
           </Card>
           <Card className="p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">Kuwait Visit Fund Inside Same Accounts</p>
             <p className="mt-1 font-heading font-bold text-2xl text-slate-900 dark:text-white font-tabular">
               {formatPortfolioINR(350000)}
             </p>
-            <p className="mt-1 text-xs text-slate-500">Included inside net loss — never subtracted thrice</p>
+            <p className="mt-1 text-xs text-slate-500">Included in net loss</p>
           </Card>
         </div>
 
         <Card>
           <CardHeader className="flex-row items-center justify-between gap-3">
-            <div>
-              <CardTitle>Broker-Verified Trading Accounts</CardTitle>
-              <CardDescription>
-                MCX loss is already net across brokers. Old ₹51,45,000 cash-loss assumption was retired in V3.5.
-              </CardDescription>
-            </div>
+            <CardTitle>Broker-Verified Trading Accounts</CardTitle>
             <Button variant="primary" size="sm" onClick={openAddTrd} leftIcon={<Plus className="w-3.5 h-3.5" />}>
               Add Broker Account
             </Button>
@@ -497,9 +492,7 @@ export const PortfolioDonationTradingTab: React.FC<PortfolioDonationTradingTabPr
         <Card className="lg:col-span-5">
           <CardHeader>
             <CardTitle>Yearly Obligation Schedule</CardTitle>
-            <CardDescription>
-              5% on 2023–2024 bank receipts, 10% from 2025 onwards · Click a rate to adjust.
-            </CardDescription>
+            <CardDescription>5% (2023–2024) · 10% (2025+)</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
@@ -574,12 +567,7 @@ export const PortfolioDonationTradingTab: React.FC<PortfolioDonationTradingTabPr
 
         <Card className="lg:col-span-7">
           <CardHeader className="flex-row items-center justify-between gap-3">
-            <div>
-              <CardTitle>Donation Allocation Ledger</CardTitle>
-              <CardDescription>
-                Separate allocation, not living expense · Track distributed, kept aside, or MCX loss entries.
-              </CardDescription>
-            </div>
+            <CardTitle>Donation Allocation Ledger</CardTitle>
             <Button variant="primary" size="sm" onClick={openAddDon} leftIcon={<Plus className="w-3.5 h-3.5" />}>
               Add Entry
             </Button>

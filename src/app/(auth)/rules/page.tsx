@@ -120,9 +120,6 @@ export default function RulesPage() {
             <Sliders className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
             Transaction Rules Engine
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Rules execute in strict priority order (lowest number first). The first matching rule applies categories and workspaces during statement import.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
@@ -173,23 +170,6 @@ export default function RulesPage() {
         </div>
       )}
 
-      {/* How it works info card */}
-      <Card className="p-4 bg-indigo-50/50 dark:bg-indigo-950/20 border-indigo-100 dark:border-indigo-900/50 text-xs">
-        <div className="flex items-start gap-3">
-          <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 shrink-0">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <div className="space-y-1">
-            <span className="font-semibold text-slate-900 dark:text-slate-100 block">
-              Automated Categorization at Import Time (Step 4 of Pipeline)
-            </span>
-            <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-[11px]">
-              When statements are confirmed, every incoming row is tested against these rules sequentially. Once a rule matches (e.g. description contains "SWIGGY"), its category, workspace, and tags are applied immediately.
-            </p>
-          </div>
-        </div>
-      </Card>
-
       {/* Rules List */}
       <div className="space-y-3">
         {rules.length === 0 ? (
@@ -200,9 +180,6 @@ export default function RulesPage() {
             <h3 className="font-heading font-semibold text-base text-slate-800 dark:text-slate-200">
               No rules defined yet
             </h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Create rules to match recurring vendors (e.g. Swiggy, Netflix, WeWork, Amazon) for zero-effort statement categorization.
-            </p>
             <Button
               variant="primary"
               size="sm"

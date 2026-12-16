@@ -236,16 +236,14 @@ export const PortfolioOverviewTab: React.FC<PortfolioOverviewTabProps> = ({
               <Clock className="w-4 h-4 shrink-0" />
               <span>Expected / Pipeline Payments ({expectedCount} ongoing)</span>
             </div>
-            <p className="text-sm text-slate-700 dark:text-slate-300">
-              <span className="font-semibold font-tabular text-slate-900 dark:text-white">
+            <p className="text-sm text-slate-700 dark:text-slate-300 font-tabular">
+              <span className="font-semibold text-slate-900 dark:text-white">
                 {formatPortfolioINR(summary.totalExpectedPending)}
               </span>{' '}
-              pending across ongoing projects. Isolated from Bank Income Total until bank deposit
-              lands (projected total if received:{' '}
-              <span className="font-semibold font-tabular">
+              pending · Projected total:{' '}
+              <span className="font-semibold">
                 {formatPortfolioINR(summary.projectedTotalIfExpectedReceived)}
               </span>
-              ).
             </p>
           </div>
           <Button
@@ -264,12 +262,7 @@ export const PortfolioOverviewTab: React.FC<PortfolioOverviewTabProps> = ({
         {/* Money Flow Reconciliation Table */}
         <Card className="lg:col-span-7 overflow-hidden">
           <CardHeader className="flex-row items-center justify-between gap-3">
-            <div>
-              <CardTitle>Money Flow & Living Residual</CardTitle>
-              <CardDescription>
-                100% income = bank receipts only · Cash is use of income, never new income
-              </CardDescription>
-            </div>
+            <CardTitle>Money Flow & Living Residual</CardTitle>
             <Button
               variant="secondary"
               size="sm"
@@ -325,7 +318,7 @@ export const PortfolioOverviewTab: React.FC<PortfolioOverviewTabProps> = ({
           <CardHeader>
             <CardTitle>Income & Donation by Year</CardTitle>
             <CardDescription>
-              5% charity rate (2023–2024) · 10% rate (2025+) · Dec 2026: {formatPortfolioINR(year2026Donation)} (2026 total)
+              5% (2023–24) · 10% (2025+) · 2026: {formatPortfolioINR(year2026Donation)}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -413,7 +406,7 @@ export const PortfolioOverviewTab: React.FC<PortfolioOverviewTabProps> = ({
               </table>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-tabular">
-              Pre-2026 cumulative owed: {formatPortfolioINR(preDecDonation)} · Click any year to inspect receipts.
+              Pre-2026 total: {formatPortfolioINR(preDecDonation)}
             </p>
           </CardContent>
         </Card>
@@ -422,12 +415,7 @@ export const PortfolioOverviewTab: React.FC<PortfolioOverviewTabProps> = ({
       {/* Client Concentration Chart + Table */}
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-3">
-          <div>
-            <CardTitle>Consolidated Income by Client</CardTitle>
-            <CardDescription>
-              Direct bank deposits roll up automatically — click any client to view filtered receipts
-            </CardDescription>
-          </div>
+          <CardTitle>Consolidated Income by Client</CardTitle>
           <Button variant="ghost" size="sm" onClick={() => onNavigateTab('clients-banks')}>
             View Banks & Clients
           </Button>
@@ -515,14 +503,9 @@ export const PortfolioOverviewTab: React.FC<PortfolioOverviewTabProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div>
-                <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white">
-                  Adjust Money Flow Parameters
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Modify opening saving, reserves, months tracked, or add custom capital outflows.
-                </p>
-              </div>
+              <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white">
+                Adjust Money Flow Parameters
+              </h3>
               <button
                 type="button"
                 onClick={() => setIsEditingConfig(false)}

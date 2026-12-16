@@ -18,9 +18,8 @@ export const AccountEmptyState: React.FC<AccountEmptyStateProps> = ({ onAddAccou
         No accounts registered yet
       </h3>
 
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-        Register your 5–10 Indian bank accounts, digital wallets, or credit cards.
-        Statements you upload later will automatically match to these registered accounts.
+      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+        Add your bank accounts, wallets, or credit cards to begin.
       </p>
 
       <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">

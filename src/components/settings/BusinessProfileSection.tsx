@@ -249,9 +249,6 @@ export const BusinessProfileSection: React.FC = () => {
           <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
           <CardTitle>Business & Invoicing Profile</CardTitle>
         </div>
-        <CardDescription>
-          Seller identity, export credentials (GSTIN, IEC, LUT), logo, and default billing preferences used on your invoices.
-        </CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -332,11 +329,7 @@ export const BusinessProfileSection: React.FC = () => {
                 <p className="text-xs text-emerald-600 dark:text-emerald-400">{logoSuccess}</p>
               )}
 
-              {!selectedLogoFile && !logoError && (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Stored privately in your encrypted vault and rendered via temporary signed URLs.
-                </p>
-              )}
+
             </div>
           </div>
 

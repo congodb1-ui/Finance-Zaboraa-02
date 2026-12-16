@@ -132,9 +132,6 @@ export const BackupSection: React.FC = () => {
             AES-256-GCM
           </span>
         </div>
-        <CardDescription>
-          Zero-knowledge client-side encrypted snapshot of your complete ledger, accounts, rules, budgets, and recurring obligations.
-        </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4 pt-0">
@@ -153,14 +150,9 @@ export const BackupSection: React.FC = () => {
         )}
 
         {/* Warning Banner */}
-        <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
-          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <span className="font-semibold block">Store your passphrase safely</span>
-            <p className="text-amber-800 dark:text-amber-300">
-              Lost passphrase = lost data. The backup is encrypted using PBKDF2 (100,000 rounds) and AES-256-GCM. We cannot recover or decrypt it without your passphrase.
-            </p>
-          </div>
+        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <span>PBKDF2 + AES-256-GCM encrypted. Passphrases cannot be recovered.</span>
         </div>
 
         {/* Passphrase Inputs */}

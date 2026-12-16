@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui/Card';
+import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import type {
   ComputedPortfolioSummary,
@@ -7,7 +7,7 @@ import type {
   PortfolioAssetLineItem,
   PortfolioAssetType,
 } from '../../types/portfolio';
-import { computeAssetTotals } from '../../lib/portfolio/calculations';
+import { computeAssetTotals, computeRealEstateBreakdown } from '../../lib/portfolio/calculations';
 import { formatPortfolioINR, formatGrams, makePortfolioId } from './formatters';
 import {
   Plus,
@@ -180,17 +180,20 @@ export const PortfolioAssetsTab: React.FC<PortfolioAssetsTabProps> = ({
     }
   };
 
-  const openAddLineModal = (asset: PortfolioAsset) => {
+  const openAddLineModal = (asset: PortfolioAsset, presetGroup?: string) => {
     setLineTargetAsset(asset);
     setEditingLine(null);
     setLiGroup(
-      asset.assetType === 'jewellery'
-        ? 'Silver'
-        : asset.status === 'under_construction'
-        ? 'Installment'
-        : asset.assetType === 'vehicle'
-        ? 'Maintenance'
-        : 'Purchase'
+      presetGroup ||
+        (asset.assetType === 'jewellery'
+          ? 'Silver'
+          : asset.status === 'under_construction'
+          ? 'Installment'
+          : asset.assetType === 'real_estate'
+          ? 'White Payment'
+          : asset.assetType === 'vehicle'
+          ? 'Maintenance'
+          : 'Purchase')
     );
     setLiDate('');
     setLiLabel('');
@@ -313,7 +316,7 @@ export const PortfolioAssetsTab: React.FC<PortfolioAssetsTabProps> = ({
           <p className="mt-1 font-heading font-bold text-xl text-slate-900 dark:text-white font-tabular">
             {formatPortfolioINR(summary.assetsByType.realEstate)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">Flats B-401 + C-1104 + Land</p>
+          <p className="mt-1 text-[11px] text-slate-500">Flats B-401 + C-1104</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">Jeweller (Gold + Silver)</p>
@@ -325,25 +328,25 @@ export const PortfolioAssetsTab: React.FC<PortfolioAssetsTabProps> = ({
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Vehicles (GLC + Bike)</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Vehicles</p>
           <p className="mt-1 font-heading font-bold text-xl text-slate-900 dark:text-white font-tabular">
             {formatPortfolioINR(summary.assetsByType.vehicles)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">Kept separate from Flats & Trading</p>
+          <p className="mt-1 text-[11px] text-slate-500">GLC 220d + Jupiter</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">Total Assets Held</p>
           <p className="mt-1 font-heading font-bold text-xl text-indigo-600 dark:text-indigo-400 font-tabular">
             {formatPortfolioINR(summary.totalAssetsPaid)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">Capital deployed in physical assets</p>
+          <p className="mt-1 text-[11px] text-slate-500">Paid capital</p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Personal Loans Receivable</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Loans Receivable</p>
           <p className="mt-1 font-heading font-bold text-xl text-emerald-700 dark:text-emerald-400 font-tabular">
             {formatPortfolioINR(summary.loansReceivable)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">Tracked separately in Money Flow</p>
+          <p className="mt-1 text-[11px] text-slate-500">Afaz Shaikh</p>
         </Card>
       </div>
 
@@ -559,101 +562,255 @@ export const PortfolioAssetsTab: React.FC<PortfolioAssetsTabProps> = ({
                     </div>
                   )}
 
-                  {/* Line Items Table */}
-                  {asset.lineItems.length > 0 && (
-                    <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
-                      <table className="w-full text-xs">
-                        <thead>
-                          <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                            <th className="py-2 px-3 text-left font-medium">Group / Invoice</th>
-                            <th className="py-2 px-3 text-left font-medium">Item / Description</th>
-                            {asset.assetType === 'jewellery' && (
-                              <th className="py-2 px-3 text-right font-medium">Weight</th>
-                            )}
-                            <th className="py-2 px-3 text-left font-medium">Payee / Customer & Mode</th>
-                            <th className="py-2 px-3 text-right font-medium">Amount</th>
-                            <th className="py-2 px-3 text-right font-medium">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                          {asset.lineItems.map((li) => {
-                            const delKey = `${asset.id}:${li.id}`;
-                            return (
-                              <tr key={li.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                <td className="py-2 px-3 align-top whitespace-nowrap text-slate-600 dark:text-slate-300">
-                                  <div className="font-medium">{li.group}</div>
-                                  {(li.invoiceNo || li.date) && (
-                                    <div className="text-[11px] text-slate-400 font-tabular">
-                                      {[li.invoiceNo ? `#${li.invoiceNo}` : '', li.date || '']
-                                        .filter(Boolean)
-                                        .join(' · ')}
-                                    </div>
-                                  )}
-                                </td>
-                                <td className="py-2 px-3 align-top">
-                                  <div className="font-medium text-slate-900 dark:text-slate-100">
-                                    {li.label}
-                                  </div>
-                                  {li.rate && (
-                                    <div className="text-[11px] text-slate-500 font-tabular">{li.rate}</div>
-                                  )}
-                                </td>
-                                {asset.assetType === 'jewellery' && (
-                                  <td className="py-2 px-3 align-top text-right font-tabular text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                                    {li.weightGrams ? formatGrams(li.weightGrams) : '—'}
+                  {/* Separated Flat Purchase & Interior Expenses vs Single Line Items Table */}
+                  {asset.assetType === 'real_estate' ? (
+                    (() => {
+                      const breakdown = computeRealEstateBreakdown(asset);
+                      const renderSectionTable = (items: PortfolioAssetLineItem[], emptyLabel: string) =>
+                        items.length === 0 ? (
+                          <div className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                            {emptyLabel}
+                          </div>
+                        ) : (
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-xs">
+                              <thead>
+                                <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                                  <th className="py-2 px-3 text-left font-medium">Group / Date</th>
+                                  <th className="py-2 px-3 text-left font-medium">Item / Description</th>
+                                  <th className="py-2 px-3 text-left font-medium">Payee & Mode</th>
+                                  <th className="py-2 px-3 text-right font-medium">Amount</th>
+                                  <th className="py-2 px-3 text-right font-medium">Actions</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                                {items.map((li) => {
+                                  const delKey = `${asset.id}:${li.id}`;
+                                  return (
+                                    <tr key={li.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                      <td className="py-2 px-3 align-top whitespace-nowrap text-slate-600 dark:text-slate-300">
+                                        <div className="font-medium">{li.group}</div>
+                                        {li.date && (
+                                          <div className="text-[11px] text-slate-400 font-tabular">{li.date}</div>
+                                        )}
+                                      </td>
+                                      <td className="py-2 px-3 align-top font-medium text-slate-900 dark:text-slate-100">
+                                        {li.label}
+                                      </td>
+                                      <td className="py-2 px-3 align-top text-slate-600 dark:text-slate-300">
+                                        {[li.payeeOrCustomer, li.paymentMode].filter(Boolean).join(' · ') || '—'}
+                                      </td>
+                                      <td className="py-2 px-3 align-top text-right font-semibold font-tabular text-slate-900 dark:text-white whitespace-nowrap">
+                                        {formatPortfolioINR(li.amount)}
+                                      </td>
+                                      <td className="py-2 px-3 align-top text-right whitespace-nowrap">
+                                        {confirmDeleteLineKey === delKey ? (
+                                          <span className="inline-flex items-center gap-1.5">
+                                            <button
+                                              type="button"
+                                              onClick={() => handleDeleteLineItem(asset.id, li.id)}
+                                              className="text-red-600 font-semibold hover:underline cursor-pointer"
+                                            >
+                                              Confirm
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => setConfirmDeleteLineKey(null)}
+                                              className="text-slate-500 hover:underline cursor-pointer"
+                                            >
+                                              Cancel
+                                            </button>
+                                          </span>
+                                        ) : (
+                                          <span className="inline-flex items-center gap-1">
+                                            <button
+                                              type="button"
+                                              onClick={() => openEditLineModal(asset, li)}
+                                              className="p-1 text-slate-400 hover:text-indigo-600 cursor-pointer"
+                                              title="Edit line item"
+                                            >
+                                              <Pencil className="w-3.5 h-3.5" />
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => setConfirmDeleteLineKey(delKey)}
+                                              className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                                              title="Delete line item"
+                                            >
+                                              <Trash2 className="w-3.5 h-3.5" />
+                                            </button>
+                                          </span>
+                                        )}
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        );
+
+                      return (
+                        <div className="space-y-4">
+                          {/* Flat / Property Purchase Section */}
+                          <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+                            <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-3">
+                                <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                                  Flat Purchase
+                                </span>
+                                <span className="text-[11px] text-slate-500 font-tabular">
+                                  {breakdown.purchaseItems.length} items
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <span className="text-xs font-bold font-tabular text-slate-900 dark:text-white">
+                                  {formatPortfolioINR(breakdown.purchaseTotal)}
+                                </span>
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  onClick={() =>
+                                    openAddLineModal(
+                                      asset,
+                                      asset.status === 'under_construction' ? 'Installment' : 'White Payment'
+                                    )
+                                  }
+                                  leftIcon={<Plus className="w-3 h-3" />}
+                                >
+                                  Add Purchase
+                                </Button>
+                              </div>
+                            </div>
+                            {renderSectionTable(breakdown.purchaseItems, 'No purchase items recorded.')}
+                          </div>
+
+                          {/* Interior Expenses Section */}
+                          <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+                            <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-3">
+                                <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                                  Interior Expenses
+                                </span>
+                                <span className="text-[11px] text-slate-500 font-tabular">
+                                  {breakdown.interiorItems.length} items
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <span className="text-xs font-bold font-tabular text-slate-900 dark:text-white">
+                                  {formatPortfolioINR(breakdown.interiorTotal)}
+                                </span>
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  onClick={() => openAddLineModal(asset, 'Interior')}
+                                  leftIcon={<Plus className="w-3 h-3" />}
+                                >
+                                  Add Interior Expense
+                                </Button>
+                              </div>
+                            </div>
+                            {renderSectionTable(breakdown.interiorItems, 'No interior expenses recorded.')}
+                          </div>
+                        </div>
+                      );
+                    })()
+                  ) : (
+                    asset.lineItems.length > 0 && (
+                      <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                              <th className="py-2 px-3 text-left font-medium">Group / Invoice</th>
+                              <th className="py-2 px-3 text-left font-medium">Item / Description</th>
+                              {asset.assetType === 'jewellery' && (
+                                <th className="py-2 px-3 text-right font-medium">Weight</th>
+                              )}
+                              <th className="py-2 px-3 text-left font-medium">Payee / Customer & Mode</th>
+                              <th className="py-2 px-3 text-right font-medium">Amount</th>
+                              <th className="py-2 px-3 text-right font-medium">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                            {asset.lineItems.map((li) => {
+                              const delKey = `${asset.id}:${li.id}`;
+                              return (
+                                <tr key={li.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                  <td className="py-2 px-3 align-top whitespace-nowrap text-slate-600 dark:text-slate-300">
+                                    <div className="font-medium">{li.group}</div>
+                                    {(li.invoiceNo || li.date) && (
+                                      <div className="text-[11px] text-slate-400 font-tabular">
+                                        {[li.invoiceNo ? `#${li.invoiceNo}` : '', li.date || '']
+                                          .filter(Boolean)
+                                          .join(' · ')}
+                                      </div>
+                                    )}
                                   </td>
-                                )}
-                                <td className="py-2 px-3 align-top text-slate-600 dark:text-slate-300">
-                                  {[li.payeeOrCustomer, li.paymentMode].filter(Boolean).join(' · ') || '—'}
-                                </td>
-                                <td className="py-2 px-3 align-top text-right font-semibold font-tabular text-slate-900 dark:text-white whitespace-nowrap">
-                                  {formatPortfolioINR(li.amount)}
-                                </td>
-                                <td className="py-2 px-3 align-top text-right whitespace-nowrap">
-                                  {confirmDeleteLineKey === delKey ? (
-                                    <span className="inline-flex items-center gap-1.5">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDeleteLineItem(asset.id, li.id)}
-                                        className="text-red-600 font-semibold hover:underline cursor-pointer"
-                                      >
-                                        Confirm
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => setConfirmDeleteLineKey(null)}
-                                        className="text-slate-500 hover:underline cursor-pointer"
-                                      >
-                                        Cancel
-                                      </button>
-                                    </span>
-                                  ) : (
-                                    <span className="inline-flex items-center gap-1">
-                                      <button
-                                        type="button"
-                                        onClick={() => openEditLineModal(asset, li)}
-                                        className="p-1 text-slate-400 hover:text-indigo-600 cursor-pointer"
-                                        title="Edit line item"
-                                      >
-                                        <Pencil className="w-3.5 h-3.5" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => setConfirmDeleteLineKey(delKey)}
-                                        className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
-                                        title="Delete line item"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    </span>
+                                  <td className="py-2 px-3 align-top">
+                                    <div className="font-medium text-slate-900 dark:text-slate-100">
+                                      {li.label}
+                                    </div>
+                                    {li.rate && (
+                                      <div className="text-[11px] text-slate-500 font-tabular">{li.rate}</div>
+                                    )}
+                                  </td>
+                                  {asset.assetType === 'jewellery' && (
+                                    <td className="py-2 px-3 align-top text-right font-tabular text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                      {li.weightGrams ? formatGrams(li.weightGrams) : '—'}
+                                    </td>
                                   )}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                                  <td className="py-2 px-3 align-top text-slate-600 dark:text-slate-300">
+                                    {[li.payeeOrCustomer, li.paymentMode].filter(Boolean).join(' · ') || '—'}
+                                  </td>
+                                  <td className="py-2 px-3 align-top text-right font-semibold font-tabular text-slate-900 dark:text-white whitespace-nowrap">
+                                    {formatPortfolioINR(li.amount)}
+                                  </td>
+                                  <td className="py-2 px-3 align-top text-right whitespace-nowrap">
+                                    {confirmDeleteLineKey === delKey ? (
+                                      <span className="inline-flex items-center gap-1.5">
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeleteLineItem(asset.id, li.id)}
+                                          className="text-red-600 font-semibold hover:underline cursor-pointer"
+                                        >
+                                          Confirm
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setConfirmDeleteLineKey(null)}
+                                          className="text-slate-500 hover:underline cursor-pointer"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => openEditLineModal(asset, li)}
+                                          className="p-1 text-slate-400 hover:text-indigo-600 cursor-pointer"
+                                          title="Edit line item"
+                                        >
+                                          <Pencil className="w-3.5 h-3.5" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setConfirmDeleteLineKey(delKey)}
+                                          className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                                          title="Delete line item"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                      </span>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )
                   )}
                 </div>
               )}
@@ -752,7 +909,7 @@ export const PortfolioAssetsTab: React.FC<PortfolioAssetsTabProps> = ({
                   onChange={(e) => setAssetIncludeTotal(e.target.checked)}
                 />
                 <span className="text-slate-700 dark:text-slate-300">
-                  Include Paid Amount in &quot;Assets Held&quot; Money Flow line
+                  Include in Assets Held
                 </span>
               </label>
               <label className="block">
@@ -798,14 +955,28 @@ export const PortfolioAssetsTab: React.FC<PortfolioAssetsTabProps> = ({
             <form onSubmit={handleSaveLineItem} className="p-5 space-y-3 text-xs max-h-[80vh] overflow-y-auto">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="font-medium text-slate-700 dark:text-slate-300">Group (e.g. Installment / Gold / Silver)</span>
-                  <input
-                    type="text"
-                    required
-                    value={liGroup}
-                    onChange={(e) => setLiGroup(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                  />
+                  <span className="font-medium text-slate-700 dark:text-slate-300">Group</span>
+                  {lineTargetAsset.assetType === 'real_estate' ? (
+                    <select
+                      value={liGroup}
+                      onChange={(e) => setLiGroup(e.target.value)}
+                      className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    >
+                      <option value="White Payment">White Payment (Purchase)</option>
+                      <option value="Cash">Cash (Purchase)</option>
+                      <option value="Govt Charges">Govt Charges (Purchase)</option>
+                      <option value="Installment">Installment (Purchase)</option>
+                      <option value="Interior">Interior (Interior Expenses)</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      required
+                      value={liGroup}
+                      onChange={(e) => setLiGroup(e.target.value)}
+                      className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    />
+                  )}
                 </label>
                 <label className="block">
                   <span className="font-medium text-slate-700 dark:text-slate-300">Amount (₹)</span>
@@ -849,7 +1020,7 @@ export const PortfolioAssetsTab: React.FC<PortfolioAssetsTabProps> = ({
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="font-medium text-slate-700 dark:text-slate-300">Payee / Customer Name (Do NOT enter PAN)</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-300">Payee / Customer Name</span>
                   <input
                     type="text"
                     value={liPayee}

@@ -522,9 +522,6 @@ export default function AutoCategorizePage() {
             <Sparkles className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
             Auto-Categorize History
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Groups bank statement variants by merchant, flags people & cross-account ambiguity, and creates persistent rules after your review.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -624,9 +621,6 @@ export default function AutoCategorizePage() {
             <h2 className="font-heading font-semibold text-base text-slate-900 dark:text-white">
               Upload your bank statements first, then run analysis
             </h2>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Once your bank statements or Gmail alerts are imported, click Analyze History to group merchants and review categories safely before applying.
-            </p>
           </div>
           <div>
             <Button
@@ -655,11 +649,6 @@ export default function AutoCategorizePage() {
                 ? `${uncategorizedTransactions} Uncategorized Transactions Ready to Analyze`
                 : 'No Uncategorized Transactions Remaining'}
             </h2>
-            <p className="text-xs text-slate-500 max-w-lg mx-auto">
-              {uncategorizedTransactions > 0
-                ? 'Click Analyze History to group merchant spelling variations across all your accounts and prepare a reviewable categorization draft.'
-                : 'Your ledger is fully categorized! You can still re-run analysis anytime after importing new statements.'}
-            </p>
           </div>
           <div>
             <Button
@@ -720,9 +709,6 @@ export default function AutoCategorizePage() {
                     <CardTitle className="text-sm font-semibold text-amber-950 dark:text-amber-100">
                       Needs Your Decision ({needsDecisionItems.length})
                     </CardTitle>
-                    <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">
-                      Person names, mixed personal/business merchants, transfers, and low-confidence items require your explicit choice before Apply is unlocked.
-                    </p>
                   </div>
                 </div>
                 <span
@@ -892,9 +878,6 @@ export default function AutoCategorizePage() {
                 <CardTitle className="text-sm font-semibold">
                   Top Merchants by Spend ({filteredMerchants.length})
                 </CardTitle>
-                <span className="text-xs text-slate-500">
-                  Sorted highest total spend first. Spelling and UPI/QR variations are grouped together.
-                </span>
               </div>
               <div className="relative w-full sm:w-64">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

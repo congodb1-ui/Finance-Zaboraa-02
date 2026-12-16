@@ -198,9 +198,8 @@ export function buildV35PortfolioState(): PortfolioState {
         projectName: 'AVS Projects (Kuwait P1 + P2)',
         expectedAmount: 2350000,
         statusLabel: 'Expected / Ongoing Project',
-        targetBank: 'To be received (HDFC Saving expected)',
+        targetBank: 'HDFC Saving (Expected)',
         status: 'expected',
-        notes: 'NOT counted in Bank Income Total yet. Moves to Consolidated Income Receipts only when actual bank amount lands.',
       },
       {
         id: 'EXP-EBLA-QA-MOCI',
@@ -208,9 +207,8 @@ export function buildV35PortfolioState(): PortfolioState {
         projectName: 'MOCI AVS Milestones',
         expectedAmount: 2730000,
         statusLabel: 'Expected / Ongoing Project',
-        targetBank: 'To be received (HDFC Saving expected)',
+        targetBank: 'HDFC Saving (Expected)',
         status: 'expected',
-        notes: 'NOT counted in Bank Income Total yet. Bank amount wins upon receipt.',
       },
     ],
     bankAccounts: [
@@ -319,9 +317,7 @@ export function buildV35PortfolioState(): PortfolioState {
         metadata: {
           society: 'Kool Homes Solitaire, Kausar Baugh, Kondhwa, Pune',
           building: 'B Building',
-          valuationNote: 'Purchase ₹1,15,77,500 (White ₹85,50,000 + Cash ₹23,50,000 + Govt ₹7,02,500) + Interior ₹1,80,600 (15 items)',
         },
-        notes: 'GLC and Flats kept separate.',
         lineItems: [
           { id: 'B401-W1', group: 'White Payment', date: '31/07/2024', label: 'White RTGS — Tranche 1', payeeOrCustomer: 'Anwar Jaffer Bagwan', paymentMode: 'RTGS', amount: 200000 },
           { id: 'B401-W2', group: 'White Payment', date: '23/08/2024', label: 'White RTGS — Tranche 2', payeeOrCustomer: 'Anwar Jaffer Bagwan', paymentMode: 'RTGS', amount: 1000000 },
@@ -367,9 +363,7 @@ export function buildV35PortfolioState(): PortfolioState {
         metadata: {
           society: 'Kool Homes Solitaire, Kausar Baugh, Kondhwa, Pune',
           building: 'C Building — Under Construction',
-          valuationNote: 'Total contract ₹88,50,000 · Paid ₹14,50,000 (16.38%) · Agreed Balance ₹72,50,000',
         },
-        notes: 'Balance per V3.5 agreement is ₹72,50,000 (earlier version ₹74,00,000). Paid cash ₹6,50,000 came from ATM business income saved cash.',
         lineItems: [
           { id: 'C1104-1', group: 'Installment', label: 'Booking / RTGS Payment', paymentMode: 'RTGS', amount: 800000 },
           { id: 'C1104-2', group: 'Installment', label: 'Cash Payment (ATM Business Cash)', paymentMode: 'Cash', amount: 650000 },
@@ -379,7 +373,7 @@ export function buildV35PortfolioState(): PortfolioState {
         id: 'ASSET-JEWELLER-MPK',
         assetType: 'jewellery',
         name: 'MPK Gems & Jewels (Kawediya Jewellers)',
-        subtitle: '6 GST Bills Verified + 1 kg Cash Silver · PANs Removed',
+        subtitle: '6 GST Bills + 1 kg Cash Silver',
         status: 'fully_paid',
         totalContractValue: 5474879,
         paidAmount: 5474879,
@@ -387,7 +381,7 @@ export function buildV35PortfolioState(): PortfolioState {
         includeInAssetsTotal: true,
         metadata: {
           gstin: '27AATCM8693H1ZI',
-          gstNote: 'CGST 1.50% + SGST 1.50% = 3% on all 6 bills · PAN removed from customer names per V3.5',
+          gstNote: 'CGST 1.50% + SGST 1.50% = 3%',
           paymentReconciliation: [
             { id: 'PR-1', label: 'Bank Paid — HDFC Saving', amount: 84483, detail: '50,000 + 34,483' },
             { id: 'PR-2', label: 'Bank Paid — Congo', amount: 299000, detail: '99,000 + 1,00,000 + 1,00,000' },
@@ -522,7 +516,6 @@ export function buildV35PortfolioState(): PortfolioState {
         paidAmount: 2946800,
         balanceDue: 0,
         includeInAssetsTotal: true,
-        notes: 'GLC and Flats kept separate. Bought from general business income — no trading withdrawal link.',
         lineItems: [
           { id: 'GLC-1', group: 'Purchase', label: 'Vehicle Purchase Cost', amount: 2900000 },
           { id: 'GLC-2', group: 'Maintenance', date: 'Aug 2022', label: 'Amaron AGM 80Ah Battery', amount: 16800 },
@@ -630,7 +623,7 @@ export function buildV35PortfolioState(): PortfolioState {
       connectsUsd: 58.32,
       balanceUsd: 0,
       bankedInr: 4187377.56,
-      bankMatchNote: '40 NEFTs UPWORK ESCROW INC in HDFC 3597 totalling ₹41,87,377.56. Withdrawals are transfers only — never added twice.',
+      bankMatchNote: '40 NEFTs UPWORK ESCROW INC in HDFC 3597 · ₹41,87,377.56',
       clients: [
         { id: 'UPW-1', client: 'KingEast', netUsd: 29805.36 },
         { id: 'UPW-2', client: 'Daniel Haddad', netUsd: 6167.0 },

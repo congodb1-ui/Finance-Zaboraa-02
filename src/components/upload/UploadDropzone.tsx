@@ -119,8 +119,8 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
             </span>
           </h3>
 
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 max-w-sm leading-relaxed">
-            Supports PDF (.pdf), CSV (.csv), and Excel (.xlsx, .xls) statement exports from HDFC, SBI, ICICI, Kotak, Axis, Paytm & UPI.
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+            PDF, CSV, XLSX, or XLS bank statements
           </p>
 
           <div className="mt-5 flex items-center gap-4 text-[11px] text-slate-400">

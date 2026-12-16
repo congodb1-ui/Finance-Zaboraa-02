@@ -186,8 +186,8 @@ function AnalyticsPageContent() {
               <h2 className="font-heading font-bold text-xl text-slate-900 dark:text-white">
                 Consolidated AI Financial Report
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Generate a read-only, structured analysis of your complete confirmed transaction history, monthly cash flow, category breakdown, ITR split, and financial health score.
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                Cash flow, category breakdown, ITR split, and financial health summary.
               </p>
             </div>
 

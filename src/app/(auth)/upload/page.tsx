@@ -635,9 +635,6 @@ export default function StatementUploadPage() {
           <h1 className="font-heading font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
             Statement Upload & Parser
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Ingest Indian bank & UPI statements (.csv, .xlsx, .pdf) with SHA-256 deduplication and audit trail
-          </p>
         </div>
 
         {/* Tab Switcher & Gmail Import */}

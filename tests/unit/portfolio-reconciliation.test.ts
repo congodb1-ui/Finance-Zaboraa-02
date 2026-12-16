@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { buildV35PortfolioState } from '../../src/lib/portfolio/v35-seed';
-import { computePortfolioSummary, computeAssetTotals } from '../../src/lib/portfolio/calculations';
+import {
+  computePortfolioSummary,
+  computeAssetTotals,
+  computeRealEstateBreakdown,
+} from '../../src/lib/portfolio/calculations';
 
 describe('Zaboraa Wealth & Income Portfolio V3.5 Reconciliation', () => {
   it('computes exact V3.5 baseline numbers without rounding drift or PAN leakage', () => {
@@ -117,5 +121,22 @@ describe('Zaboraa Wealth & Income Portfolio V3.5 Reconciliation', () => {
     const updatedSummary = computePortfolioSummary(state);
     expect(updatedSummary.totalAssetsPaid).toBe(baseSummary.totalAssetsPaid + 500000);
     expect(updatedSummary.livingRemaining).toBe(Math.round((baseSummary.livingRemaining - 500000) * 100) / 100);
+  });
+
+  it('separates flat purchase and interior expenses accurately for real_estate assets', () => {
+    const state = buildV35PortfolioState();
+    const b401 = state.assets.find((a) => a.id === 'ASSET-FLAT-B401')!;
+    const b401Breakdown = computeRealEstateBreakdown(b401);
+    expect(b401Breakdown.interiorItems).toHaveLength(15);
+    expect(b401Breakdown.interiorTotal).toBe(180600);
+    expect(b401Breakdown.purchaseTotal).toBe(11577500);
+    expect(b401Breakdown.combinedPaid).toBe(11758100);
+
+    const c1104 = state.assets.find((a) => a.id === 'ASSET-FLAT-C1104')!;
+    const c1104Breakdown = computeRealEstateBreakdown(c1104);
+    expect(c1104Breakdown.purchaseItems).toHaveLength(2);
+    expect(c1104Breakdown.purchaseTotal).toBe(1450000);
+    expect(c1104Breakdown.interiorItems).toHaveLength(0);
+    expect(c1104Breakdown.interiorTotal).toBe(0);
   });
 });
