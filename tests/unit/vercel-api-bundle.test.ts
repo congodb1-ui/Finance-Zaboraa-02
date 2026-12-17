@@ -199,7 +199,10 @@ globalThis.fetch = async (input, init = {}) => {
 
   // 7. Gmail REST API list & message get
   if (url.includes('gmail.googleapis.com/gmail/v1/users/me/messages?')) {
-    return jsonRes({ messages: [{ id: 'msg-hdfc-1' }] });
+    return jsonRes({ messages: [{ id: 'msg-hdfc-1' }, { id: 'msg-err-thenable' }] });
+  }
+  if (url.includes('gmail.googleapis.com/gmail/v1/users/me/messages/msg-err-thenable')) {
+    return jsonRes({ error: { message: 'Simulated Gmail transient fetch error' } }, 500);
   }
   if (url.includes('gmail.googleapis.com/gmail/v1/users/me/messages/msg-hdfc-1')) {
     const bodyText = 'Dear Customer, Rs. 450.00 is debited from account **3597 towards VPA swiggy@axisbank (Swiggy) on 17-11-26. Your UPI transaction reference number is 632100998877.';
@@ -255,14 +258,14 @@ assert.equal(statusOut.statusCode, 200);
 assert.equal(statusOut.jsonBody.gmail_connected, true);
 assert.equal(statusOut.jsonBody.gmail_imported_count, 81);
 
-// Test B: POST /api/gmail/sync succeeds without Cannot find module '../src/lib/gmail-sync-service'
+// Test B: POST /api/gmail/sync succeeds without Cannot find module or insert().catch is not a function
 const syncCall = createMockReqRes('POST', '/api/gmail/sync');
 await handler(syncCall.req, syncCall.res);
 const syncOut = syncCall.getOut();
 assert.equal(syncOut.statusCode, 200, JSON.stringify(syncOut.jsonBody));
-assert.equal(syncOut.jsonBody.emails_processed, 1);
+assert.equal(syncOut.jsonBody.emails_processed, 2);
 assert.equal(syncOut.jsonBody.transactions_added, 1);
-assert.equal(syncOut.jsonBody.errors_count, 0);
+assert.equal(syncOut.jsonBody.errors_count, 1);
 
 // Test C: POST /api/upload/finalize resolves commitUploadTransactions from ./_lib/upload-finalize.js (no Cannot find module)
 const finalizeCall = createMockReqRes('POST', '/api/upload/finalize', { uploadId: 'up-1' });
@@ -283,8 +286,9 @@ console.log(JSON.stringify({ statusOut: statusOut.jsonBody, syncOut: syncOut.jso
       });
       const parsed = JSON.parse(output.trim());
       expect(parsed.statusOut.gmail_imported_count).toBe(81);
-      expect(parsed.syncOut.emails_processed).toBe(1);
+      expect(parsed.syncOut.emails_processed).toBe(2);
       expect(parsed.syncOut.transactions_added).toBe(1);
+      expect(parsed.syncOut.errors_count).toBe(1);
       expect(parsed.finalizeOut.error).toBe('No staged transactions available to commit.');
     } finally {
       fs.rmSync(tmpTask, { recursive: true, force: true });

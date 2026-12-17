@@ -269,7 +269,11 @@ export async function processStatementUpload(
     }
   } catch (err: any) {
     // If storage upload occurred, attempt clean cleanup
-    await supabase.storage.from('statements').remove([storagePath]).catch(() => {});
+    try {
+      await supabase.storage.from('statements').remove([storagePath]);
+    } catch {
+      // Ignore cleanup failure
+    }
     throw err;
   }
 
@@ -375,8 +379,12 @@ export async function processStatementUpload(
     const { error: stageError } = await supabase.from('staged_transactions').insert(chunk);
     if (stageError) {
       // Delete upload record on staging error so no stuck import row is left
-      await supabase.from('statement_uploads').delete().eq('id', newUploadRecord.id).catch(() => {});
-      await supabase.storage.from('statements').remove([storagePath]).catch(() => {});
+      try {
+        await supabase.from('statement_uploads').delete().eq('id', newUploadRecord.id);
+      } catch {}
+      try {
+        await supabase.storage.from('statements').remove([storagePath]);
+      } catch {}
       throw new Error(`Failed to stage parsed transactions: ${stageError.message}`);
     }
   }

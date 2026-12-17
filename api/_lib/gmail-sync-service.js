@@ -2661,9 +2661,11 @@ async function runGmailSyncForUser(serviceSupabase, userId) {
       ) || null;
       const debit = parsedTx.direction === "debit" ? parsedTx.amount : null;
       const credit = parsedTx.direction === "credit" ? parsedTx.amount : null;
-      const minDate = new Date(parsedTx.txn_date);
+      const parsedDateMs = Date.parse(parsedTx.txn_date);
+      const baseDate = Number.isFinite(parsedDateMs) ? new Date(parsedDateMs) : /* @__PURE__ */ new Date();
+      const minDate = new Date(baseDate);
       minDate.setDate(minDate.getDate() - 2);
-      const maxDate = new Date(parsedTx.txn_date);
+      const maxDate = new Date(baseDate);
       maxDate.setDate(maxDate.getDate() + 2);
       const candidateSelect = "id, account_id, upload_id, txn_date, description, raw_description, debit, credit, balance, balance_after, reference_number, upi_ref_no, imps_ref_no, source";
       const [refMatchesRes, windowMatchesRes] = await Promise.all([
@@ -2806,15 +2808,17 @@ async function runGmailSyncForUser(serviceSupabase, userId) {
       touchedAccountIds.add(matchedAccount.id);
     } catch (msgErr) {
       errorsCount++;
-      await serviceSupabase.from("email_parse_errors").insert({
-        user_id: userId,
-        gmail_msg_id: ref.id,
-        from_address: null,
-        subject: null,
-        error_reason: msgErr?.message || "Unexpected Gmail sync message error",
-        raw_snippet: null
-      }).catch(() => {
-      });
+      try {
+        await serviceSupabase.from("email_parse_errors").insert({
+          user_id: userId,
+          gmail_msg_id: ref.id,
+          from_address: null,
+          subject: null,
+          error_reason: msgErr?.message || "Unexpected Gmail sync message error",
+          raw_snippet: null
+        });
+      } catch {
+      }
     }
   }
   if (insertedTxIds.length > 0) {
@@ -2839,14 +2843,20 @@ async function runGmailSyncForUser(serviceSupabase, userId) {
   }
   const nowIso = (/* @__PURE__ */ new Date()).toISOString();
   await Promise.all([
-    serviceSupabase.from("gmail_sync_log").insert({
-      user_id: userId,
-      last_synced_at: nowIso,
-      emails_processed: emailsProcessed,
-      transactions_added: transactionsAdded,
-      errors_count: errorsCount
+    Promise.resolve(
+      serviceSupabase.from("gmail_sync_log").insert({
+        user_id: userId,
+        last_synced_at: nowIso,
+        emails_processed: emailsProcessed,
+        transactions_added: transactionsAdded,
+        errors_count: errorsCount
+      })
+    ).catch(() => {
     }),
-    serviceSupabase.from("profiles").update({ gmail_last_synced: nowIso }).eq("user_id", userId)
+    Promise.resolve(
+      serviceSupabase.from("profiles").update({ gmail_last_synced: nowIso }).eq("user_id", userId)
+    ).catch(() => {
+    })
   ]);
   return {
     emails_processed: emailsProcessed,
